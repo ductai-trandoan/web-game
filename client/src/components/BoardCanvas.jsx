@@ -586,6 +586,19 @@ export function BoardCanvas({
 						</button>
 					))}
 				</div>
+			) : use2DFallback ? (
+				<div className="cam-toolbar" role="status" aria-live="polite">
+					<span className="cam-btn" style={{ cursor: 'default', opacity: 0.92 }}>
+						2D dự phòng (WebGL tắt/lỗi{renderer?.getInitError?.() ? `: ${renderer.getInitError()}` : ''})
+					</span>
+					<button
+						type="button"
+						className="cam-btn active"
+						onClick={() => setUse2DFallback(false)}
+					>
+						Thử lại 3D
+					</button>
+				</div>
 			) : null}
 
 			{is3DActive ? (

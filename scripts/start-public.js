@@ -34,8 +34,14 @@ app.server.on('error', (err) => {
 
 app.listen((actualPort) => {
 	console.log('==========================================================');
-	console.log('   TEAMFIGHT CRAFTIC - PUBLIC TUNNEL HOST');
+	console.log('   TEAMFIGHT CRAFTIC 3D - PUBLIC TUNNEL HOST');
 	console.log('==========================================================');
+	try {
+		const appJsPath = path.join(__dirname, '..', 'public', 'app.js');
+		const appJsSrc = fs.existsSync(appJsPath) ? fs.readFileSync(appJsPath, 'utf8') : '';
+		const is3dBundle = appJsSrc.includes('createArena3DRenderer');
+		console.log(` Client    : ${is3dBundle ? 'Ban 3D Three.js [OK]' : '[CANH BAO] Ban 2D CU! Hay chay: npm install && npm run build'}`);
+	} catch (_) {}
 	console.log(` Local URL : http://localhost:${actualPort}`);
 
 	const cfBin = findCloudflared();

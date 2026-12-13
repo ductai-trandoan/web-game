@@ -122,8 +122,14 @@ if (require.main === module) {
 	app.listen((actualPort) => {
 		const { radmin, lan } = getLanUrls(actualPort);
 		console.log('==========================================================');
-		console.log('   TEAMFIGHT CRAFTIC - WEB HOST SERVER (LAN / RADMIN)');
+		console.log('   TEAMFIGHT CRAFTIC 3D - WEB HOST SERVER (LAN / RADMIN)');
 		console.log('==========================================================');
+		try {
+			const appJsPath = path.join(PUBLIC_DIR, 'app.js');
+			const appJsSrc = fs.existsSync(appJsPath) ? fs.readFileSync(appJsPath, 'utf8') : '';
+			const is3dBundle = appJsSrc.includes('createArena3DRenderer');
+			console.log(` Client     : ${is3dBundle ? 'Ban 3D Three.js [OK]' : '[CANH BAO] Ban 2D CU! Hay chay: npm install && npm run build'}`);
+		} catch (_) {}
 		console.log(` Host local : http://localhost:${actualPort}`);
 		if (radmin.length > 0) {
 			for (const r of radmin) console.log(` Radmin VPN : ${r.url}  [${r.name}]`);

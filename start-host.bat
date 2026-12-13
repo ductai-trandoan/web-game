@@ -2,14 +2,17 @@
 title Teamfight Craftic 3D - Web Host
 cd /d "%~dp0"
 
-if exist "node_modules\three" goto BUILD_CLIENT
-echo Dang cai dat thu vien can thiet...
+if not exist "node_modules\three" goto INSTALL_DEPS
+if exist "node_modules\esbuild" goto BUILD_CLIENT
+if exist "client\node_modules\esbuild" goto BUILD_CLIENT
+
+:INSTALL_DEPS
+echo Dang cai dat thu vien can thiet cho ban 3D...
 call npm install
-if errorlevel 1 echo [Canh bao] Khong the chay npm install, se dung ban build san.
+if errorlevel 1 echo [Canh bao] npm install gap loi, thu chay build tiep...
 
 :BUILD_CLIENT
-if not exist "node_modules\esbuild" goto START_SERVER
-echo Dang build ban 3D moi nhat...
+echo Dang build giao dien 3D moi nhat...
 node client\build.mjs
 if errorlevel 1 echo [Canh bao] Build client that bai, se dung ban public\app.js hien co.
 

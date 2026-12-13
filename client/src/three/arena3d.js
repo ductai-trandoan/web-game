@@ -81,6 +81,7 @@ export function createArena3DRenderer() {
 	let isSoftwareGl = false;
 	let contextLost = false;
 	let initialized = false;
+	let lastInitError = '';
 	let width = 860;
 	let height = 620;
 
@@ -799,11 +800,15 @@ export function createArena3DRenderer() {
 			scene = new THREE.Scene();
 			camera = new THREE.PerspectiveCamera(42, 860 / 620, 0.5, 160);
 
-			// Environment reflections via RoomEnvironment on all devices
-			pmrem = new THREE.PMREMGenerator(renderer);
-			envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-			scene.environment = envRT.texture;
-			scene.environmentIntensity = 0.78;
+			// Environment reflections via RoomEnvironment (isolated so older GPU drivers never abort 3D!)
+			try {
+				pmrem = new THREE.PMREMGenerator(renderer);
+				envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+				scene.environment = envRT.texture;
+				scene.environmentIntensity = 0.78;
+			} catch (envErr) {
+				console.warn('[Arena3D] RoomEnvironment skipped:', envErr);
+			}
 
 			buildEnvironment();
 			buildHexBoardAndBench();
@@ -812,9 +817,11 @@ export function createArena3DRenderer() {
 
 			resize();
 			updateCamera(1);
+			lastInitError = '';
 			initialized = true;
 			return true;
 		} catch (err) {
+			lastInitError = err?.message || String(err || 'WebGL unavailable');
 			console.warn('[Arena3D] WebGL initialization failed, falling back to 2D:', err);
 			if (renderer) {
 				try {
@@ -1765,6 +1772,9 @@ export function createArena3DRenderer() {
 		is3D: true,
 		get isSoftwareGl() {
 			return isSoftwareGl;
+		},
+		getInitError() {
+			return lastInitError;
 		},
 		get domElement() {
 			return glContainer;

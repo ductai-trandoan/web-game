@@ -14699,57 +14699,6 @@
     feather: ["#ffffff", "#fef3c7", "#fbbf24", "#e2e8f0"],
     explosion: ["#f97316", "#fde047", "#ef4444", "#64748b"]
   };
-  var PIXEL_FX_ATLASES = {
-    physical: { sheet: "a", row: 0, size: 48 },
-    blood: { sheet: "a", row: 1, size: 52 },
-    gold: { sheet: "a", row: 2, size: 48 },
-    fire: { sheet: "a", row: 3, size: 60 },
-    explosion: { sheet: "a", row: 3, size: 68 },
-    lightning: { sheet: "a", row: 4, size: 56 },
-    shield: { sheet: "b", row: 0, size: 68 },
-    heal: { sheet: "b", row: 0, size: 58 },
-    sonic: { sheet: "b", row: 1, size: 58 },
-    water: { sheet: "b", row: 2, size: 60 },
-    frost: { sheet: "b", row: 3, size: 60 },
-    void: { sheet: "b", row: 4, size: 54 },
-    poison: { sheet: "c", row: 1, size: 58 },
-    holy: { sheet: "c", row: 2, size: 58 },
-    sand: { sheet: "c", row: 0, size: 58 },
-    petal: { sheet: "c", row: 2, size: 58 },
-    milk: { sheet: "b", row: 0, size: 58 },
-    feather: { sheet: "a", row: 0, size: 52 },
-    note: { sheet: "b", row: 4, size: 54 }
-  };
-  var PIXEL_FX_SKILL_THEME = {
-    cow_prep: "shield",
-    sheep_wool: "shield",
-    creeper_1: "explosion",
-    creeper_4: "explosion",
-    creeper_5: "explosion",
-    creeper_fuse: "fire",
-    warden: "sonic",
-    breeze: "sonic",
-    sea_breeze: "water",
-    iceologer: "frost",
-    snow_golem: "frost",
-    frog_cold: "frost",
-    wither_boss: "void",
-    enderman_rage: "void",
-    illusion_clone: "void",
-    moobloom: "petal",
-    moobloom_hit: "petal",
-    allay: "heal",
-    cow: "milk",
-    pillager: "physical",
-    weaponsmith: "gold",
-    ravager_blast: "explosion"
-  };
-  var pixelFxAtlases = PIXEL_FX_ATLASES;
-  var pixelFxSheets = {
-    a: "/assets/particles/sheet_a.png",
-    b: "/assets/particles/sheet_b.png",
-    c: "/assets/particles/sheet_c.png"
-  };
   var SHIELD_ITEM_IDS = /* @__PURE__ */ new Set([
     "tacticians_shield",
     "bramble_vest",
@@ -14823,52 +14772,14 @@
       }
       return img.complete && img.naturalWidth > 0 ? img : null;
     }
-    function queuePixelFx(event, now, dur = 520) {
-      const x = Number.isFinite(event.x2) ? event.x2 : Number.isFinite(event.x) ? event.x : event.x1;
-      const z = Number.isFinite(event.z2) ? event.z2 : Number.isFinite(event.z) ? event.z : event.z1;
-      if (!Number.isFinite(x) || !Number.isFinite(z)) return;
-      const theme = PIXEL_FX_SKILL_THEME[event.fx] || event.theme || "physical";
-      const preset = pixelFxAtlases[theme] || pixelFxAtlases.physical || PIXEL_FX_ATLASES.physical;
-      animEffects.push({
-        type: "pixelFx",
-        fx: event.fx || "cast",
-        src: pixelFxSheets[preset.sheet] || `/assets/particles/sheet_${preset.sheet}.png`,
-        row: preset.row,
-        frameWidth: preset.frameWidth || 64,
-        frameHeight: preset.frameHeight || 64,
-        frames: preset.frames || 8,
-        frameRects: preset.frameRects,
-        x,
-        z,
-        size: preset.size,
-        bornAt: now,
-        dur
-      });
-    }
     function preloadManifest(m) {
       if (!m) return;
       const urls = /* @__PURE__ */ new Set([
         ...Object.values(m.mobs || {}),
         ...Object.values(m.traits || {}),
-        ...Object.values(m.items || {}).map((x) => x.src),
-        ...Object.values(pixelFxSheets)
+        ...Object.values(m.items || {}).map((x) => x.src)
       ]);
       for (const u of urls) getImg(u);
-    }
-    function setPixelFxManifest(m) {
-      if (!m || typeof m !== "object") return;
-      if (m.sheets && typeof m.sheets === "object") {
-        const importedSheets = {};
-        for (const [key, value] of Object.entries(m.sheets)) {
-          if (typeof value !== "string") continue;
-          importedSheets[key] = value.startsWith("/") ? value : `/assets/pixelfx/${value.replace(/^\.?[\\/]+/, "")}`;
-        }
-        pixelFxSheets = { ...pixelFxSheets, ...importedSheets };
-      }
-      if (m.atlases && typeof m.atlases === "object") {
-        pixelFxAtlases = { ...PIXEL_FX_ATLASES, ...m.atlases };
-      }
-      preloadManifest({ pixelFx: true });
     }
     function getAnim(uid, x = 0, z = 0) {
       let a = unitAnim.get(uid);
@@ -14960,7 +14871,6 @@
           spawnParticles(p.x, p.y - 6, castTheme, profile.count, profile.speed, { life: 0.5, size: profile.size, spread: profile.spread });
           const color = (THEME_PALETTES[castTheme] || THEME_PALETTES.void)[0];
           const style = e.vfxStyle || "burst";
-          queuePixelFx({ ...e, x2: e.tx ?? e.x, z2: e.tz ?? e.z }, now, 520);
           animEffects.push({ type: "ring", x: e.x, z: e.z, radius: style === "nova" ? 1.8 : 1.3, color, theme: castTheme, bornAt: now, dur: style === "shield" ? 520 : 340 });
           if (style === "wave" || style === "nova" || style === "shield") {
             animEffects.push({ type: "ring", x: e.x, z: e.z, radius: style === "nova" ? 2.8 : 2, color, theme: castTheme, bornAt: now + 45, dur: 520 });
@@ -15140,7 +15050,6 @@
           };
           const duration = durMap[e.fx] || 460;
           animEffects.push({ ...e, bornAt: now, dur: duration });
-          queuePixelFx(e, now, Math.min(duration, 560));
           const ps = toScreen(e.x1, e.z1);
           const pe = toScreen(e.x2 ?? e.x1, e.z2 ?? e.z1);
           if (e.theme) {
@@ -15868,21 +15777,7 @@
         ctx.globalAlpha = Math.max(0, 1 - t);
         ctx.strokeStyle = e.color || "#38bdf8";
         ctx.fillStyle = e.color || "#38bdf8";
-        if (e.type === "pixelFx") {
-          const img = getImg(e.src);
-          if (img) {
-            const frame = Math.min((e.frames || 8) - 1, Math.floor(t * (e.frames || 8)));
-            const p = toScreen(e.x, e.z);
-            ctx.imageSmoothingEnabled = false;
-            ctx.globalAlpha *= Math.min(1, t * 10 + 0.2);
-            const rect = e.frameRects?.[frame];
-            const fw = rect?.w || e.frameWidth || 64;
-            const fh = rect?.h || e.frameHeight || 64;
-            const sx = rect?.x ?? frame * fw;
-            const sy = rect?.y ?? (e.row || 0) * fh;
-            ctx.drawImage(img, sx, sy, fw, fh, p.x - e.size / 2, p.y - e.size * 0.82, e.size, e.size);
-          }
-        } else if (e.type === "projectile") {
+        if (e.type === "projectile") {
           const p1 = toScreen(e.x1, e.z1);
           const p2 = toScreen(e.x2, e.z2);
           const cx = p1.x + (p2.x - p1.x) * t;
@@ -17713,7 +17608,6 @@
     }
     return {
       preloadManifest,
-      setPixelFxManifest,
       handleCombatEvents,
       clearCombatAnims,
       findCombatUnitAt,
@@ -20051,10 +19945,9 @@
     (0, import_react9.useEffect)(() => {
       let cancelled = false;
       async function load() {
-        const [dataRes, manRes, pixelFxRes] = await Promise.all([
+        const [dataRes, manRes] = await Promise.all([
           fetch("/api/data"),
-          fetch("/assets/manifest.json").catch(() => null),
-          fetch("/assets/pixelfx/manifest.json").catch(() => null)
+          fetch("/assets/manifest.json").catch(() => null)
         ]);
         const gd = await dataRes.json();
         if (cancelled) return;
@@ -20065,10 +19958,6 @@
             setManifest(man);
             renderer.preloadManifest(man);
           }
-        }
-        if (pixelFxRes && pixelFxRes.ok) {
-          const pixelFx = await pixelFxRes.json();
-          if (!cancelled) renderer.setPixelFxManifest(pixelFx);
         }
       }
       load();

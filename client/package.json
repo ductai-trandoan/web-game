@@ -4,10 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node ../scripts/build-pixelfx.mjs && node build.mjs"
+    "build": "node build.mjs"
   },
   "dependencies": {
-    "pixelfx": "github:patch-gg/pixelfx",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

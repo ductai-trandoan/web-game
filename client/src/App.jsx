@@ -142,10 +142,9 @@ export function App() {
 	useEffect(() => {
 		let cancelled = false;
 		async function load() {
-			const [dataRes, manRes, pixelFxRes] = await Promise.all([
+			const [dataRes, manRes] = await Promise.all([
 				fetch('/api/data'),
 				fetch('/assets/manifest.json').catch(() => null),
-				fetch('/assets/pixelfx/manifest.json').catch(() => null),
 			]);
 			const gd = await dataRes.json();
 			if (cancelled) return;
@@ -156,10 +155,6 @@ export function App() {
 					setManifest(man);
 					renderer.preloadManifest(man);
 				}
-			}
-			if (pixelFxRes && pixelFxRes.ok) {
-				const pixelFx = await pixelFxRes.json();
-				if (!cancelled) renderer.setPixelFxManifest(pixelFx);
 			}
 		}
 		load();

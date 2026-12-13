@@ -1,15 +1,21 @@
 @echo off
-title Teamfight Craftic 3D - Web Host (LAN / Radmin)
+title Teamfight Craftic 3D - Web Host
 cd /d "%~dp0"
-if not exist "node_modules\three" (
-	echo Dang cai dat thu vien can thiet (npm install)...
-	call npm install
-)
+
+if exist "node_modules\three" goto BUILD_CLIENT
+echo Dang cai dat thu vien can thiet...
+call npm install
+if errorlevel 1 echo [Canh bao] Khong the chay npm install, se dung ban build san.
+
+:BUILD_CLIENT
+if not exist "node_modules\esbuild" goto START_SERVER
 echo Dang build ban 3D moi nhat...
 node client\build.mjs
-if errorlevel 1 (
-	echo [Canh bao] Build client that bai, dung ban public/app.js hien co.
-)
+if errorlevel 1 echo [Canh bao] Build client that bai, se dung ban public\app.js hien co.
+
+:START_SERVER
 echo Dang khoi dong Web Host Server tren cong 3000...
 node server.js
+echo.
+echo Server da dung. Bam phim bat ky de dong cua so...
 pause

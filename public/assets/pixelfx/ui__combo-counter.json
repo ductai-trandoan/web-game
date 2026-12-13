@@ -1,0 +1,1029 @@
+{
+  "frames": [
+    {
+      "filename": "ui__combo-counter 0",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 1",
+      "frame": {
+        "x": 208,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 2",
+      "frame": {
+        "x": 416,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 3",
+      "frame": {
+        "x": 624,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 4",
+      "frame": {
+        "x": 832,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 5",
+      "frame": {
+        "x": 0,
+        "y": 100,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 6",
+      "frame": {
+        "x": 208,
+        "y": 100,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 7",
+      "frame": {
+        "x": 416,
+        "y": 100,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 8",
+      "frame": {
+        "x": 624,
+        "y": 100,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 9",
+      "frame": {
+        "x": 832,
+        "y": 100,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 10",
+      "frame": {
+        "x": 0,
+        "y": 200,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 11",
+      "frame": {
+        "x": 208,
+        "y": 200,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 12",
+      "frame": {
+        "x": 416,
+        "y": 200,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 13",
+      "frame": {
+        "x": 624,
+        "y": 200,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 14",
+      "frame": {
+        "x": 832,
+        "y": 200,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 15",
+      "frame": {
+        "x": 0,
+        "y": 300,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 16",
+      "frame": {
+        "x": 208,
+        "y": 300,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 17",
+      "frame": {
+        "x": 416,
+        "y": 300,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 18",
+      "frame": {
+        "x": 624,
+        "y": 300,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 19",
+      "frame": {
+        "x": 832,
+        "y": 300,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 20",
+      "frame": {
+        "x": 0,
+        "y": 400,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 21",
+      "frame": {
+        "x": 208,
+        "y": 400,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 22",
+      "frame": {
+        "x": 416,
+        "y": 400,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 23",
+      "frame": {
+        "x": 624,
+        "y": 400,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 24",
+      "frame": {
+        "x": 832,
+        "y": 400,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 25",
+      "frame": {
+        "x": 0,
+        "y": 500,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 26",
+      "frame": {
+        "x": 208,
+        "y": 500,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 27",
+      "frame": {
+        "x": 416,
+        "y": 500,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 28",
+      "frame": {
+        "x": 624,
+        "y": 500,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 29",
+      "frame": {
+        "x": 832,
+        "y": 500,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 30",
+      "frame": {
+        "x": 0,
+        "y": 600,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 31",
+      "frame": {
+        "x": 208,
+        "y": 600,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 32",
+      "frame": {
+        "x": 416,
+        "y": 600,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 33",
+      "frame": {
+        "x": 624,
+        "y": 600,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 34",
+      "frame": {
+        "x": 832,
+        "y": 600,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 35",
+      "frame": {
+        "x": 0,
+        "y": 700,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 36",
+      "frame": {
+        "x": 208,
+        "y": 700,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 37",
+      "frame": {
+        "x": 416,
+        "y": 700,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 38",
+      "frame": {
+        "x": 624,
+        "y": 700,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 39",
+      "frame": {
+        "x": 832,
+        "y": 700,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 40",
+      "frame": {
+        "x": 0,
+        "y": 800,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 41",
+      "frame": {
+        "x": 208,
+        "y": 800,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 42",
+      "frame": {
+        "x": 416,
+        "y": 800,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 43",
+      "frame": {
+        "x": 624,
+        "y": 800,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    },
+    {
+      "filename": "ui__combo-counter 44",
+      "frame": {
+        "x": 832,
+        "y": 800,
+        "w": 208,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 100
+      },
+      "duration": 33
+    }
+  ],
+  "meta": {
+    "app": "https://github.com/patch-gg/pixelfx",
+    "version": "1",
+    "image": "ui__combo-counter.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1040,
+      "h": 900
+    },
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "ui__combo-counter",
+        "from": 0,
+        "to": 44,
+        "direction": "forward"
+      }
+    ],
+    "pixelfx": {
+      "id": "ui/combo-counter",
+      "name": "Combo counter",
+      "fps": 30,
+      "loop": false,
+      "frames": 45,
+      "frameSize": [
+        208,
+        100
+      ],
+      "pivot": [
+        104,
+        50
+      ],
+      "columns": 5
+    }
+  }
+}

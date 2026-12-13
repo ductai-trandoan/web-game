@@ -1,0 +1,1556 @@
+{
+    "mobs":  {
+                 "blaze_breeze":  "/assets/mobs/blaze_breeze.png",
+                 "pufferfish":  "/assets/mobs/pufferfish.png",
+                 "nautilus":  "/assets/mobs/nautilus.png",
+                 "drowned":  "/assets/mobs/drowned.png",
+                 "duck":  "/assets/mobs/duck.png",
+                 "ant":  "/assets/mobs/ant.png",
+                 "creaking":  "/assets/mobs/creaking.png",
+                 "piglin":  "/assets/mobs/piglin.png",
+                 "wither_boss":  "/assets/mobs/wither_boss.png",
+                 "librarian":  "/assets/mobs/librarian.png",
+                 "armadillo":  "/assets/mobs/armadillo.png",
+                 "wolf":  "/assets/mobs/wolf.png",
+                 "null_entity":  "/assets/mobs/null_entity.png",
+                 "stray":  "/assets/mobs/stray.png",
+                 "chicken":  "/assets/mobs/chicken.png",
+                 "penguin":  "/assets/mobs/penguin.png",
+                 "ravager":  "/assets/mobs/ravager.png",
+                 "mooshroom":  "/assets/mobs/mooshroom.png",
+                 "witch":  "/assets/mobs/witch.png",
+                 "desert_scorpion":  "/assets/mobs/desert_scorpion.png",
+                 "camel":  "/assets/mobs/camel.png",
+                 "sniffer":  "/assets/mobs/sniffer.png",
+                 "slime":  "/assets/mobs/slime.png",
+                 "skeleton":  "/assets/mobs/skeleton.png",
+                 "iron_golem":  "/assets/mobs/iron_golem.png",
+                 "axolotl":  "/assets/mobs/axolotl.png",
+                 "ocean_coral":  "/assets/mobs/ocean_coral.png",
+                 "happy_ghast":  "/assets/mobs/happy_ghast.png",
+                 "dragonfly":  "/assets/mobs/dragonfly.png",
+                 "golden_eden":  "/assets/mobs/golden_eden.png",
+                 "whale":  "/assets/mobs/whale.png",
+                 "great_white_shark":  "/assets/mobs/great_white_shark.png",
+                 "ghast":  "/assets/mobs/ghast.png",
+                 "glow_squid":  "/assets/mobs/glow_squid.png",
+                 "lion":  "/assets/mobs/lion.png",
+                 "enderman":  "/assets/mobs/enderman.png",
+                 "guardian":  "/assets/mobs/guardian.png",
+                 "tuff_golem":  "/assets/mobs/tuff_golem.png",
+                 "snow_golem":  "/assets/mobs/snow_golem.png",
+                 "creeper_3":  "/assets/mobs/creeper_3.png",
+                 "squid":  "/assets/mobs/squid.png",
+                 "cod":  "/assets/mobs/cod.png",
+                 "farmer":  "/assets/mobs/farmer.png",
+                 "herobrine":  "/assets/mobs/herobrine.png",
+                 "cleric":  "/assets/mobs/cleric.png",
+                 "tadpole":  "/assets/mobs/tadpole.png",
+                 "panda":  "/assets/mobs/panda.png",
+                 "qmynh":  "/assets/mobs/qmynh.png",
+                 "bogged":  "/assets/mobs/bogged.png",
+                 "tropical_fish":  "/assets/mobs/tropical_fish.png",
+                 "magma_cube":  "/assets/mobs/magma_cube.png",
+                 "silverfish":  "/assets/mobs/silverfish.png",
+                 "cave_spider":  "/assets/mobs/cave_spider.png",
+                 "piglin_brute":  "/assets/mobs/piglin_brute.png",
+                 "hoglin":  "/assets/mobs/hoglin.png",
+                 "ocelot":  "/assets/mobs/ocelot.png",
+                 "crab":  "/assets/mobs/crab.png",
+                 "jellyfish":  "/assets/mobs/jellyfish.png",
+                 "iceologer":  "/assets/mobs/iceologer.png",
+                 "vex":  "/assets/mobs/vex.png",
+                 "rat":  "/assets/mobs/rat.png",
+                 "mauler":  "/assets/mobs/mauler.png",
+                 "evoker":  "/assets/mobs/evoker.png",
+                 "mammoth":  "/assets/mobs/mammoth.png",
+                 "copper_golem":  "/assets/mobs/copper_golem.png",
+                 "ender_dragon":  "/assets/mobs/ender_dragon.png",
+                 "husk":  "/assets/mobs/husk.png",
+                 "rabbit":  "/assets/mobs/rabbit.png",
+                 "glare":  "/assets/mobs/glare.png",
+                 "tiger":  "/assets/mobs/tiger.png",
+                 "firefly":  "/assets/mobs/firefly.png",
+                 "bat":  "/assets/mobs/bat.png",
+                 "capybara":  "/assets/mobs/capybara.png",
+                 "bee":  "/assets/mobs/bee.png",
+                 "creeper_4":  "/assets/mobs/creeper_4.png",
+                 "meow":  "/assets/mobs/meow.png",
+                 "armorer":  "/assets/mobs/armorer.png",
+                 "zombie":  "/assets/mobs/zombie.png",
+                 "wandering_trader":  "/assets/mobs/wandering_trader.png",
+                 "endermite":  "/assets/mobs/endermite.png",
+                 "illusioner":  "/assets/mobs/illusioner.png",
+                 "salmon":  "/assets/mobs/salmon.png",
+                 "zombified_piglin":  "/assets/mobs/zombified_piglin.png",
+                 "pillager":  "/assets/mobs/pillager.png",
+                 "vindicator":  "/assets/mobs/vindicator.png",
+                 "rascal":  "/assets/mobs/rascal.png",
+                 "sheep":  "/assets/mobs/sheep.png",
+                 "shulker":  "/assets/mobs/shulker.png",
+                 "barnacle":  "/assets/mobs/barnacle.png",
+                 "turtle":  "/assets/mobs/turtle.png",
+                 "entity303":  "/assets/mobs/entity303.png",
+                 "vulture":  "/assets/mobs/vulture.png",
+                 "longn":  "/assets/mobs/longn.png",
+                 "spider":  "/assets/mobs/spider.png",
+                 "elder_guardian":  "/assets/mobs/elder_guardian.png",
+                 "weaponsmith":  "/assets/mobs/weaponsmith.png",
+                 "creeper_1":  "/assets/mobs/creeper_1.png",
+                 "creeper_2":  "/assets/mobs/creeper_2.png",
+                 "phantom":  "/assets/mobs/phantom.png",
+                 "zoglin":  "/assets/mobs/zoglin.png",
+                 "parched":  "/assets/mobs/parched.png",
+                 "frog":  "/assets/mobs/frog.png",
+                 "pig":  "/assets/mobs/pig.png",
+                 "creeper_5":  "/assets/mobs/creeper_5.png",
+                 "wither_skeleton":  "/assets/mobs/wither_skeleton.png",
+                 "warden":  "/assets/mobs/warden.png",
+                 "wildfire":  "/assets/mobs/wildfire.png",
+                 "strider":  "/assets/mobs/strider.png",
+                 "cow":  "/assets/mobs/cow.png",
+                 "dolphin":  "/assets/mobs/dolphin.png",
+                 "parrot":  "/assets/mobs/parrot.png",
+                 "moobloom":  "/assets/mobs/moobloom.png",
+                 "boar":  "/assets/mobs/boar.png",
+                 "komodo_dragon":  "/assets/mobs/komodo_dragon.png",
+                 "toolsmith":  "/assets/mobs/toolsmith.png",
+                 "allay":  "/assets/mobs/allay.png"
+             },
+    "mobModels":  {
+                      "blaze_breeze":  {
+                                           "scale":  1.12,
+                                           "secondary":  "#936a18",
+                                           "primary":  "#cc9321",
+                                           "archetype":  "flying",
+                                           "weapon":  "/assets/items/blaze_rod.png"
+                                       },
+                      "pufferfish":  {
+                                         "scale":  1,
+                                         "secondary":  "#9a783f",
+                                         "primary":  "#d6a758",
+                                         "archetype":  "aquatic",
+                                         "weapon":  null
+                                     },
+                      "nautilus":  {
+                                       "scale":  1,
+                                       "secondary":  "#844336",
+                                       "primary":  "#b75d4b",
+                                       "archetype":  "aquatic",
+                                       "weapon":  null
+                                   },
+                      "drowned":  {
+                                      "scale":  1,
+                                      "secondary":  "#223f3b",
+                                      "primary":  "#2f5752",
+                                      "archetype":  "biped",
+                                      "weapon":  "/assets/items/trident.png"
+                                  },
+                      "duck":  {
+                                   "scale":  1,
+                                   "secondary":  "#5e5b40",
+                                   "primary":  "#827e59",
+                                   "archetype":  "flying",
+                                   "weapon":  null
+                               },
+                      "ant":  {
+                                  "scale":  1,
+                                  "secondary":  "#271612",
+                                  "primary":  "#361e19",
+                                  "archetype":  "spider",
+                                  "weapon":  null
+                              },
+                      "creaking":  {
+                                       "scale":  1.14,
+                                       "secondary":  "#46423f",
+                                       "primary":  "#615b57",
+                                       "archetype":  "golem",
+                                       "weapon":  null
+                                   },
+                      "piglin":  {
+                                     "scale":  1,
+                                     "secondary":  "#6b412d",
+                                     "primary":  "#955a3e",
+                                     "archetype":  "biped",
+                                     "weapon":  "/assets/items/crossbow.png"
+                                 },
+                      "wither_boss":  {
+                                          "scale":  1.24,
+                                          "secondary":  "#1d1f1f",
+                                          "primary":  "#282b2b",
+                                          "archetype":  "boss",
+                                          "weapon":  null
+                                      },
+                      "librarian":  {
+                                        "scale":  1,
+                                        "secondary":  "#664e44",
+                                        "primary":  "#8e6c5e",
+                                        "archetype":  "villager",
+                                        "weapon":  "/assets/items/enchanted_book.png"
+                                    },
+                      "armadillo":  {
+                                        "scale":  1,
+                                        "secondary":  "#6d4442",
+                                        "primary":  "#985e5b",
+                                        "archetype":  "quadruped",
+                                        "weapon":  null
+                                    },
+                      "wolf":  {
+                                   "scale":  1,
+                                   "secondary":  "#8a8583",
+                                   "primary":  "#bfb9b6",
+                                   "archetype":  "quadruped",
+                                   "weapon":  null
+                               },
+                      "null_entity":  {
+                                          "scale":  1,
+                                          "secondary":  "#090d15",
+                                          "primary":  "#0c121d",
+                                          "archetype":  "biped",
+                                          "weapon":  "/assets/items/netherite_sword.png"
+                                      },
+                      "stray":  {
+                                    "scale":  1,
+                                    "secondary":  "#6e7a7a",
+                                    "primary":  "#99aaa9",
+                                    "archetype":  "biped",
+                                    "weapon":  "/assets/items/bow.png"
+                                },
+                      "chicken":  {
+                                      "scale":  1,
+                                      "secondary":  "#9e9999",
+                                      "primary":  "#dbd5d5",
+                                      "archetype":  "quadruped",
+                                      "weapon":  null
+                                  },
+                      "penguin":  {
+                                      "scale":  1,
+                                      "secondary":  "#413f43",
+                                      "primary":  "#5a585d",
+                                      "archetype":  "biped",
+                                      "weapon":  null
+                                  },
+                      "ravager":  {
+                                      "scale":  1,
+                                      "secondary":  "#3f3e3c",
+                                      "primary":  "#585653",
+                                      "archetype":  "quadruped",
+                                      "weapon":  null
+                                  },
+                      "mooshroom":  {
+                                        "scale":  1,
+                                        "secondary":  "#702a2b",
+                                        "primary":  "#9c3a3c",
+                                        "archetype":  "quadruped",
+                                        "weapon":  null
+                                    },
+                      "witch":  {
+                                    "scale":  1,
+                                    "secondary":  "#1d1320",
+                                    "primary":  "#281b2d",
+                                    "archetype":  "villager",
+                                    "weapon":  "/assets/items/ghast_tear.png"
+                                },
+                      "desert_scorpion":  {
+                                              "scale":  1,
+                                              "secondary":  "#7d6e4e",
+                                              "primary":  "#ae996c",
+                                              "archetype":  "spider",
+                                              "weapon":  null
+                                          },
+                      "camel":  {
+                                    "scale":  1,
+                                    "secondary":  "#9e7431",
+                                    "primary":  "#dba144",
+                                    "archetype":  "quadruped",
+                                    "weapon":  null
+                                },
+                      "sniffer":  {
+                                      "scale":  1,
+                                      "secondary":  "#421a13",
+                                      "primary":  "#5b241a",
+                                      "archetype":  "quadruped",
+                                      "weapon":  null
+                                  },
+                      "slime":  {
+                                    "scale":  1,
+                                    "secondary":  "#4e853f",
+                                    "primary":  "#6cb958",
+                                    "archetype":  "slime",
+                                    "weapon":  null
+                                },
+                      "skeleton":  {
+                                       "scale":  1,
+                                       "secondary":  "#7a797a",
+                                       "primary":  "#a9a8a9",
+                                       "archetype":  "biped",
+                                       "weapon":  "/assets/items/bow.png"
+                                   },
+                      "iron_golem":  {
+                                         "scale":  1.14,
+                                         "secondary":  "#8c7f68",
+                                         "primary":  "#c3b091",
+                                         "archetype":  "golem",
+                                         "weapon":  null
+                                     },
+                      "axolotl":  {
+                                      "scale":  1,
+                                      "secondary":  "#9b547b",
+                                      "primary":  "#d775ab",
+                                      "archetype":  "aquatic",
+                                      "weapon":  null
+                                  },
+                      "ocean_coral":  {
+                                          "scale":  1,
+                                          "secondary":  "#4e493e",
+                                          "primary":  "#6c6556",
+                                          "archetype":  "aquatic",
+                                          "weapon":  null
+                                      },
+                      "happy_ghast":  {
+                                          "scale":  1,
+                                          "secondary":  "#ababab",
+                                          "primary":  "#eeeded",
+                                          "archetype":  "flying",
+                                          "weapon":  null
+                                      },
+                      "dragonfly":  {
+                                        "scale":  1,
+                                        "secondary":  "#207578",
+                                        "primary":  "#2ca3a6",
+                                        "archetype":  "flying",
+                                        "weapon":  null
+                                    },
+                      "golden_eden":  {
+                                          "scale":  1,
+                                          "secondary":  "#595b32",
+                                          "primary":  "#7c7f46",
+                                          "archetype":  "biped",
+                                          "weapon":  "/assets/items/totem_of_undying.png"
+                                      },
+                      "whale":  {
+                                    "scale":  1.24,
+                                    "secondary":  "#373e43",
+                                    "primary":  "#4c565d",
+                                    "archetype":  "aquatic_large",
+                                    "weapon":  null
+                                },
+                      "great_white_shark":  {
+                                                "scale":  1.24,
+                                                "secondary":  "#4d5b5b",
+                                                "primary":  "#6b7e7e",
+                                                "archetype":  "aquatic_large",
+                                                "weapon":  null
+                                            },
+                      "ghast":  {
+                                    "scale":  1.12,
+                                    "secondary":  "#abaaaa",
+                                    "primary":  "#edecec",
+                                    "archetype":  "flying",
+                                    "weapon":  null
+                                },
+                      "glow_squid":  {
+                                         "scale":  1,
+                                         "secondary":  "#1e635f",
+                                         "primary":  "#298984",
+                                         "archetype":  "aquatic",
+                                         "weapon":  null
+                                     },
+                      "lion":  {
+                                   "scale":  1,
+                                   "secondary":  "#6d4c2a",
+                                   "primary":  "#976a3b",
+                                   "archetype":  "quadruped",
+                                   "weapon":  null
+                               },
+                      "enderman":  {
+                                       "scale":  1,
+                                       "secondary":  "#0d0d0d",
+                                       "primary":  "#121212",
+                                       "archetype":  "biped",
+                                       "weapon":  null
+                                   },
+                      "guardian":  {
+                                       "scale":  1,
+                                       "secondary":  "#445c52",
+                                       "primary":  "#5e8072",
+                                       "archetype":  "aquatic",
+                                       "weapon":  null
+                                   },
+                      "tuff_golem":  {
+                                         "scale":  1.14,
+                                         "secondary":  "#494944",
+                                         "primary":  "#65665e",
+                                         "archetype":  "golem",
+                                         "weapon":  null
+                                     },
+                      "snow_golem":  {
+                                         "scale":  1.14,
+                                         "secondary":  "#b2b8b8",
+                                         "primary":  "#f7ffff",
+                                         "archetype":  "golem",
+                                         "weapon":  null
+                                     },
+                      "creeper_3":  {
+                                        "scale":  1,
+                                        "secondary":  "#2a7554",
+                                        "primary":  "#3ba375",
+                                        "archetype":  "creeper",
+                                        "weapon":  null
+                                    },
+                      "squid":  {
+                                    "scale":  1,
+                                    "secondary":  "#253440",
+                                    "primary":  "#334859",
+                                    "archetype":  "aquatic",
+                                    "weapon":  null
+                                },
+                      "cod":  {
+                                  "scale":  1,
+                                  "secondary":  "#7f6d5b",
+                                  "primary":  "#b0977f",
+                                  "archetype":  "aquatic",
+                                  "weapon":  null
+                              },
+                      "farmer":  {
+                                     "scale":  1,
+                                     "secondary":  "#664e44",
+                                     "primary":  "#8e6c5e",
+                                     "archetype":  "villager",
+                                     "weapon":  "/assets/items/iron_hoe.png"
+                                 },
+                      "herobrine":  {
+                                        "scale":  1.12,
+                                        "secondary":  "#2e495e",
+                                        "primary":  "#406683",
+                                        "archetype":  "biped",
+                                        "weapon":  "/assets/items/diamond_sword.png"
+                                    },
+                      "cleric":  {
+                                     "scale":  1,
+                                     "secondary":  "#664e44",
+                                     "primary":  "#8e6c5e",
+                                     "archetype":  "villager",
+                                     "weapon":  "/assets/items/emerald.png"
+                                 },
+                      "tadpole":  {
+                                      "scale":  1,
+                                      "secondary":  "#3c2a1a",
+                                      "primary":  "#543a24",
+                                      "archetype":  "aquatic",
+                                      "weapon":  null
+                                  },
+                      "panda":  {
+                                    "scale":  1,
+                                    "secondary":  "#636364",
+                                    "primary":  "#8a8a8b",
+                                    "archetype":  "quadruped",
+                                    "weapon":  null
+                                },
+                      "qmynh":  {
+                                    "scale":  1.12,
+                                    "secondary":  "#684e37",
+                                    "primary":  "#906c4d",
+                                    "archetype":  "biped",
+                                    "weapon":  "/assets/items/tnt.png"
+                                },
+                      "bogged":  {
+                                     "scale":  1,
+                                     "secondary":  "#5a563b",
+                                     "primary":  "#7d7852",
+                                     "archetype":  "biped",
+                                     "weapon":  "/assets/items/bow.png"
+                                 },
+                      "tropical_fish":  {
+                                            "scale":  1,
+                                            "secondary":  "#818181",
+                                            "primary":  "#b3b3b3",
+                                            "archetype":  "aquatic",
+                                            "weapon":  null
+                                        },
+                      "magma_cube":  {
+                                         "scale":  1.12,
+                                         "secondary":  "#2a0a03",
+                                         "primary":  "#3b0e04",
+                                         "archetype":  "slime",
+                                         "weapon":  null
+                                     },
+                      "silverfish":  {
+                                         "scale":  1,
+                                         "secondary":  "#5a5b5b",
+                                         "primary":  "#7d7f7f",
+                                         "archetype":  "spider",
+                                         "weapon":  null
+                                     },
+                      "cave_spider":  {
+                                          "scale":  1,
+                                          "secondary":  "#091b18",
+                                          "primary":  "#0d2522",
+                                          "archetype":  "spider",
+                                          "weapon":  null
+                                      },
+                      "piglin_brute":  {
+                                           "scale":  1,
+                                           "secondary":  "#543620",
+                                           "primary":  "#754b2d",
+                                           "archetype":  "biped",
+                                           "weapon":  "/assets/items/golden_axe.png"
+                                       },
+                      "hoglin":  {
+                                     "scale":  1,
+                                     "secondary":  "#785241",
+                                     "primary":  "#a7725a",
+                                     "archetype":  "quadruped",
+                                     "weapon":  null
+                                 },
+                      "ocelot":  {
+                                     "scale":  1,
+                                     "secondary":  "#ab8f56",
+                                     "primary":  "#eec777",
+                                     "archetype":  "quadruped",
+                                     "weapon":  null
+                                 },
+                      "crab":  {
+                                   "scale":  1,
+                                   "secondary":  "#a3603a",
+                                   "primary":  "#e28550",
+                                   "archetype":  "spider",
+                                   "weapon":  null
+                               },
+                      "jellyfish":  {
+                                        "scale":  1,
+                                        "secondary":  "#3f848a",
+                                        "primary":  "#58b7c0",
+                                        "archetype":  "aquatic",
+                                        "weapon":  null
+                                    },
+                      "iceologer":  {
+                                        "scale":  1,
+                                        "secondary":  "#23384b",
+                                        "primary":  "#304e68",
+                                        "archetype":  "biped",
+                                        "weapon":  "/assets/items/blue_ice.png"
+                                    },
+                      "vex":  {
+                                  "scale":  1,
+                                  "secondary":  "#707d8a",
+                                  "primary":  "#9baec0",
+                                  "archetype":  "flying",
+                                  "weapon":  "/assets/items/iron_sword.png"
+                              },
+                      "rat":  {
+                                  "scale":  1,
+                                  "secondary":  "#433020",
+                                  "primary":  "#5d432c",
+                                  "archetype":  "quadruped",
+                                  "weapon":  null
+                              },
+                      "mauler":  {
+                                     "scale":  1,
+                                     "secondary":  "#565023",
+                                     "primary":  "#786f31",
+                                     "archetype":  "quadruped",
+                                     "weapon":  null
+                                 },
+                      "evoker":  {
+                                     "scale":  1,
+                                     "secondary":  "#292a28",
+                                     "primary":  "#393b38",
+                                     "archetype":  "biped",
+                                     "weapon":  "/assets/items/emerald.png"
+                                 },
+                      "mammoth":  {
+                                      "scale":  1.24,
+                                      "secondary":  "#422e1f",
+                                      "primary":  "#5c402b",
+                                      "archetype":  "boss",
+                                      "weapon":  null
+                                  },
+                      "copper_golem":  {
+                                           "scale":  1.14,
+                                           "secondary":  "#5d4c3f",
+                                           "primary":  "#816958",
+                                           "archetype":  "golem",
+                                           "weapon":  null
+                                       },
+                      "ender_dragon":  {
+                                           "scale":  1.24,
+                                           "secondary":  "#1e1e1e",
+                                           "primary":  "#292929",
+                                           "archetype":  "boss",
+                                           "weapon":  null
+                                       },
+                      "husk":  {
+                                   "scale":  1,
+                                   "secondary":  "#544932",
+                                   "primary":  "#756546",
+                                   "archetype":  "biped",
+                                   "weapon":  null
+                               },
+                      "rabbit":  {
+                                     "scale":  1,
+                                     "secondary":  "#74563d",
+                                     "primary":  "#a17855",
+                                     "archetype":  "quadruped",
+                                     "weapon":  "/assets/items/golden_carrot.png"
+                                 },
+                      "glare":  {
+                                    "scale":  1,
+                                    "secondary":  "#37421b",
+                                    "primary":  "#4c5c25",
+                                    "archetype":  "slime",
+                                    "weapon":  null
+                                },
+                      "tiger":  {
+                                    "scale":  1,
+                                    "secondary":  "#7d542e",
+                                    "primary":  "#ae7440",
+                                    "archetype":  "quadruped",
+                                    "weapon":  null
+                                },
+                      "firefly":  {
+                                      "scale":  1,
+                                      "secondary":  "#642a0a",
+                                      "primary":  "#8b3a0e",
+                                      "archetype":  "flying",
+                                      "weapon":  null
+                                  },
+                      "bat":  {
+                                  "scale":  1,
+                                  "secondary":  "#251f1e",
+                                  "primary":  "#332b2a",
+                                  "archetype":  "flying",
+                                  "weapon":  null
+                              },
+                      "capybara":  {
+                                       "scale":  1,
+                                       "secondary":  "#6e3f21",
+                                       "primary":  "#99582e",
+                                       "archetype":  "quadruped",
+                                       "weapon":  null
+                                   },
+                      "bee":  {
+                                  "scale":  1,
+                                  "secondary":  "#725436",
+                                  "primary":  "#9f744b",
+                                  "archetype":  "flying",
+                                  "weapon":  null
+                              },
+                      "creeper_4":  {
+                                        "scale":  1,
+                                        "secondary":  "#515158",
+                                        "primary":  "#71707a",
+                                        "archetype":  "creeper",
+                                        "weapon":  null
+                                    },
+                      "meow":  {
+                                   "scale":  1,
+                                   "secondary":  "#75473d",
+                                   "primary":  "#a26355",
+                                   "archetype":  "biped",
+                                   "weapon":  "/assets/items/diamond_sword.png"
+                               },
+                      "armorer":  {
+                                      "scale":  1,
+                                      "secondary":  "#664e44",
+                                      "primary":  "#8e6c5e",
+                                      "archetype":  "villager",
+                                      "weapon":  "/assets/items/shield.png"
+                                  },
+                      "zombie":  {
+                                     "scale":  1,
+                                     "secondary":  "#19515b",
+                                     "primary":  "#23707e",
+                                     "archetype":  "biped",
+                                     "weapon":  null
+                                 },
+                      "wandering_trader":  {
+                                               "scale":  1.12,
+                                               "secondary":  "#3f3430",
+                                               "primary":  "#584842",
+                                               "archetype":  "villager",
+                                               "weapon":  "/assets/items/emerald.png"
+                                           },
+                      "endermite":  {
+                                        "scale":  1,
+                                        "secondary":  "#2b1f38",
+                                        "primary":  "#3c2b4e",
+                                        "archetype":  "spider",
+                                        "weapon":  null
+                                    },
+                      "illusioner":  {
+                                         "scale":  1.12,
+                                         "secondary":  "#233c4f",
+                                         "primary":  "#31536e",
+                                         "archetype":  "biped",
+                                         "weapon":  "/assets/items/bow.png"
+                                     },
+                      "salmon":  {
+                                     "scale":  1,
+                                     "secondary":  "#76443e",
+                                     "primary":  "#a45e56",
+                                     "archetype":  "aquatic",
+                                     "weapon":  null
+                                 },
+                      "zombified_piglin":  {
+                                               "scale":  1,
+                                               "secondary":  "#784c3e",
+                                               "primary":  "#a76a56",
+                                               "archetype":  "biped",
+                                               "weapon":  "/assets/items/golden_sword.png"
+                                           },
+                      "pillager":  {
+                                       "scale":  1,
+                                       "secondary":  "#322827",
+                                       "primary":  "#463736",
+                                       "archetype":  "biped",
+                                       "weapon":  "/assets/items/crossbow.png"
+                                   },
+                      "vindicator":  {
+                                         "scale":  1,
+                                         "secondary":  "#31302f",
+                                         "primary":  "#444241",
+                                         "archetype":  "biped",
+                                         "weapon":  "/assets/items/iron_axe.png"
+                                     },
+                      "rascal":  {
+                                     "scale":  1,
+                                     "secondary":  "#28433d",
+                                     "primary":  "#375d55",
+                                     "archetype":  "villager",
+                                     "weapon":  "/assets/items/diamond_pickaxe.png"
+                                 },
+                      "sheep":  {
+                                    "scale":  1,
+                                    "secondary":  "#92847a",
+                                    "primary":  "#cbb8aa",
+                                    "archetype":  "quadruped",
+                                    "weapon":  null
+                                },
+                      "shulker":  {
+                                      "scale":  1,
+                                      "secondary":  "#4b2366",
+                                      "primary":  "#68308d",
+                                      "archetype":  "slime",
+                                      "weapon":  null
+                                  },
+                      "barnacle":  {
+                                       "scale":  1,
+                                       "secondary":  "#44635d",
+                                       "primary":  "#5f8981",
+                                       "archetype":  "aquatic",
+                                       "weapon":  null
+                                   },
+                      "turtle":  {
+                                     "scale":  1,
+                                     "secondary":  "#26592a",
+                                     "primary":  "#357b3b",
+                                     "archetype":  "aquatic",
+                                     "weapon":  null
+                                 },
+                      "entity303":  {
+                                        "scale":  1,
+                                        "secondary":  "#8f664c",
+                                        "primary":  "#c68e69",
+                                        "archetype":  "biped",
+                                        "weapon":  "/assets/items/blaze_rod.png"
+                                    },
+                      "vulture":  {
+                                      "scale":  1,
+                                      "secondary":  "#5d453a",
+                                      "primary":  "#816051",
+                                      "archetype":  "flying",
+                                      "weapon":  null
+                                  },
+                      "longn":  {
+                                    "scale":  1,
+                                    "secondary":  "#2e495e",
+                                    "primary":  "#406683",
+                                    "archetype":  "biped",
+                                    "weapon":  "/assets/items/bow.png"
+                                },
+                      "spider":  {
+                                     "scale":  1,
+                                     "secondary":  "#2b2420",
+                                     "primary":  "#3c322c",
+                                     "archetype":  "spider",
+                                     "weapon":  null
+                                 },
+                      "elder_guardian":  {
+                                             "scale":  1.24,
+                                             "secondary":  "#7a776a",
+                                             "primary":  "#a9a593",
+                                             "archetype":  "boss",
+                                             "weapon":  null
+                                         },
+                      "weaponsmith":  {
+                                          "scale":  1,
+                                          "secondary":  "#664e44",
+                                          "primary":  "#8e6c5e",
+                                          "archetype":  "villager",
+                                          "weapon":  "/assets/items/diamond_axe.png"
+                                      },
+                      "creeper_1":  {
+                                        "scale":  1,
+                                        "secondary":  "#43883e",
+                                        "primary":  "#5dbd56",
+                                        "archetype":  "creeper",
+                                        "weapon":  null
+                                    },
+                      "creeper_2":  {
+                                        "scale":  1,
+                                        "secondary":  "#329434",
+                                        "primary":  "#45ce48",
+                                        "archetype":  "creeper",
+                                        "weapon":  null
+                                    },
+                      "phantom":  {
+                                      "scale":  1,
+                                      "secondary":  "#403e44",
+                                      "primary":  "#59565e",
+                                      "archetype":  "flying",
+                                      "weapon":  null
+                                  },
+                      "zoglin":  {
+                                     "scale":  1,
+                                     "secondary":  "#835652",
+                                     "primary":  "#b67772",
+                                     "archetype":  "quadruped",
+                                     "weapon":  null
+                                 },
+                      "parched":  {
+                                      "scale":  1,
+                                      "secondary":  "#6b6047",
+                                      "primary":  "#958663",
+                                      "archetype":  "biped",
+                                      "weapon":  "/assets/items/bow.png"
+                                  },
+                      "frog":  {
+                                   "scale":  1.12,
+                                   "secondary":  "#7d472c",
+                                   "primary":  "#ad623d",
+                                   "archetype":  "quadruped",
+                                   "weapon":  null
+                               },
+                      "pig":  {
+                                  "scale":  1,
+                                  "secondary":  "#a4625f",
+                                  "primary":  "#e48884",
+                                  "archetype":  "quadruped",
+                                  "weapon":  null
+                              },
+                      "creeper_5":  {
+                                        "scale":  1.12,
+                                        "secondary":  "#5f8f1d",
+                                        "primary":  "#84c628",
+                                        "archetype":  "creeper",
+                                        "weapon":  null
+                                    },
+                      "wither_skeleton":  {
+                                              "scale":  1,
+                                              "secondary":  "#1a1a1a",
+                                              "primary":  "#242424",
+                                              "archetype":  "biped",
+                                              "weapon":  "/assets/items/iron_sword.png"
+                                          },
+                      "warden":  {
+                                     "scale":  1.24,
+                                     "secondary":  "#162023",
+                                     "primary":  "#1e2c30",
+                                     "archetype":  "boss",
+                                     "weapon":  null
+                                 },
+                      "wildfire":  {
+                                       "scale":  1.12,
+                                       "secondary":  "#6d460b",
+                                       "primary":  "#98610f",
+                                       "archetype":  "flying",
+                                       "weapon":  "/assets/items/blaze_rod.png"
+                                   },
+                      "strider":  {
+                                      "scale":  1,
+                                      "secondary":  "#4c2d2c",
+                                      "primary":  "#6a3e3d",
+                                      "archetype":  "quadruped",
+                                      "weapon":  null
+                                  },
+                      "cow":  {
+                                  "scale":  1,
+                                  "secondary":  "#3f3730",
+                                  "primary":  "#584c42",
+                                  "archetype":  "quadruped",
+                                  "weapon":  null
+                              },
+                      "dolphin":  {
+                                      "scale":  1,
+                                      "secondary":  "#707d8c",
+                                      "primary":  "#9caec2",
+                                      "archetype":  "aquatic",
+                                      "weapon":  null
+                                  },
+                      "parrot":  {
+                                     "scale":  1,
+                                     "secondary":  "#af918d",
+                                     "primary":  "#f3cac4",
+                                     "archetype":  "flying",
+                                     "weapon":  null
+                                 },
+                      "moobloom":  {
+                                       "scale":  1,
+                                       "secondary":  "#af9528",
+                                       "primary":  "#f3cf38",
+                                       "archetype":  "quadruped",
+                                       "weapon":  null
+                                   },
+                      "boar":  {
+                                   "scale":  1,
+                                   "secondary":  "#36271b",
+                                   "primary":  "#4b3626",
+                                   "archetype":  "quadruped",
+                                   "weapon":  null
+                               },
+                      "komodo_dragon":  {
+                                            "scale":  1,
+                                            "secondary":  "#41392d",
+                                            "primary":  "#5a4f3e",
+                                            "archetype":  "quadruped",
+                                            "weapon":  null
+                                        },
+                      "toolsmith":  {
+                                        "scale":  1,
+                                        "secondary":  "#664e44",
+                                        "primary":  "#8e6c5e",
+                                        "archetype":  "villager",
+                                        "weapon":  "/assets/items/diamond_pickaxe.png"
+                                    },
+                      "allay":  {
+                                    "scale":  1,
+                                    "secondary":  "#2c8baa",
+                                    "primary":  "#3dc1ec",
+                                    "archetype":  "flying",
+                                    "weapon":  null
+                                }
+                  },
+    "traits":  {
+                   "PIT_FIGHTER":  "/assets/items/netherite_axe.png",
+                   "SONG_OF_THE_SKY":  "/assets/items/note_block.png",
+                   "WE_ARE_SLIME":  "/assets/items/slime_ball.png",
+                   "SPOOKY_TWINS":  "/assets/items/breeze_rod.png",
+                   "RENEGADE":  "/assets/items/diamond_sword.png",
+                   "BLOODTHIRSTY":  "/assets/items/redstone.png",
+                   "DUELIST":  "/assets/items/golden_sword.png",
+                   "TRICKSHOT":  "/assets/items/spectral_arrow.png",
+                   "SORCERER":  "/assets/items/enchanted_book.png",
+                   "RAIDER":  "/assets/items/ominous_bottle.png",
+                   "QUICKSTRIKER":  "/assets/items/feather.png",
+                   "WILDLIFE":  "/assets/items/honeycomb.png",
+                   "DEADEYE":  "/assets/items/spyglass.png",
+                   "MULTICOLOR":  "/assets/items/pearlescent_froglight.png",
+                   "REBEL_SWINE":  "/assets/items/piglin_head.png",
+                   "REPLICATOR":  "/assets/items/ender_eye.png",
+                   "MULTISTRIKER":  "/assets/items/trident.png",
+                   "WITHERED":  "/assets/items/wither_skeleton_skull.png",
+                   "STEADFAST":  "/assets/items/netherite_chestplate.png",
+                   "MYTHIC":  "/assets/items/amethyst_cluster.png",
+                   "VOID_END":  "/assets/items/ender_eye.png",
+                   "VILLAGER":  "/assets/items/emerald_block.png",
+                   "DISRUPTOR":  "/assets/items/amethyst_shard.png",
+                   "ANOMALY":  "/assets/items/sculk_catalyst.png",
+                   "CREEPYPASTA":  "/assets/items/soul_lantern.png",
+                   "UNDEAD":  "/assets/items/zombie_head.png",
+                   "GAME_WITH_THE_BOYS":  "/assets/items/player_head.png",
+                   "GOLEM":  "/assets/items/iron_block.png",
+                   "RICHER":  "/assets/items/gold_block.png",
+                   "PRODIGY":  "/assets/items/experience_bottle.png",
+                   "VAST_OCEAN":  "/assets/items/heart_of_the_sea.png",
+                   "WARDEN":  "/assets/items/shield.png",
+                   "ABYSS":  "/assets/items/echo_shard.png",
+                   "BRUISER":  "/assets/items/golden_apple.png",
+                   "FOUR_BLESSINGS":  "/assets/items/sniffer_egg.png",
+                   "ARTHROPOD":  "/assets/items/spider_eye.png",
+                   "BOOM_BOOM":  "/assets/items/tnt.png",
+                   "CHOREOGRAPHER":  "/assets/items/bell.png"
+               },
+    "items":  {
+                  "flickerblades":  {
+                                        "glint":  true,
+                                        "category":  "ARTIFACT",
+                                        "src":  "/assets/items/prismarine_crystals.png"
+                                    },
+                  "deaths_defiance":  {
+                                          "glint":  true,
+                                          "category":  "ARTIFACT",
+                                          "src":  "/assets/items/netherite_axe.png"
+                                      },
+                  "gold_protection":  {
+                                          "glint":  true,
+                                          "category":  "GOLDEN_SWINE",
+                                          "src":  "/assets/items/golden_helmet.png"
+                                      },
+                  "gamblers_blade":  {
+                                         "glint":  true,
+                                         "category":  "ARTIFACT",
+                                         "src":  "/assets/items/gold_nugget.png"
+                                     },
+                  "gold_toxin":  {
+                                     "glint":  true,
+                                     "category":  "GOLDEN_SWINE",
+                                     "src":  "/assets/items/gold_ingot.png"
+                                 },
+                  "emblem_prodigy":  {
+                                         "glint":  true,
+                                         "category":  "EMBLEM",
+                                         "src":  "/assets/items/experience_bottle.png"
+                                     },
+                  "reforger":  {
+                                   "glint":  false,
+                                   "category":  "CONSUMABLE",
+                                   "src":  "/assets/items/anvil.png"
+                               },
+                  "lightshield_crest":  {
+                                            "glint":  true,
+                                            "category":  "ARTIFACT",
+                                            "src":  "/assets/items/beacon.png"
+                                        },
+                  "last_whisper":  {
+                                       "glint":  false,
+                                       "category":  "COMPLETED",
+                                       "src":  "/assets/items/arrow.png"
+                                   },
+                  "void_gauntlet":  {
+                                        "glint":  true,
+                                        "category":  "ARTIFACT",
+                                        "src":  "/assets/items/chorus_fruit.png"
+                                    },
+                  "krakens_fury":  {
+                                       "glint":  false,
+                                       "category":  "COMPLETED",
+                                       "src":  "/assets/items/prismarine_shard.png"
+                                   },
+                  "emblem_villager":  {
+                                          "glint":  true,
+                                          "category":  "EMBLEM",
+                                          "src":  "/assets/items/emerald_block.png"
+                                      },
+                  "guinsoos_rageblade":  {
+                                             "glint":  false,
+                                             "category":  "COMPLETED",
+                                             "src":  "/assets/items/blaze_powder.png"
+                                         },
+                  "tacticians_crown":  {
+                                           "glint":  true,
+                                           "category":  "TACTICIAN",
+                                           "src":  "/assets/items/golden_helmet.png"
+                                       },
+                  "zhonyas_paradox":  {
+                                          "glint":  true,
+                                          "category":  "ARTIFACT",
+                                          "src":  "/assets/items/clock.png"
+                                      },
+                  "infinity_force":  {
+                                         "glint":  true,
+                                         "category":  "ARTIFACT",
+                                         "src":  "/assets/items/nether_star.png"
+                                     },
+                  "alpha_mark":  {
+                                     "glint":  true,
+                                     "category":  "CONSUMABLE",
+                                     "src":  "/assets/items/totem_of_undying.png"
+                                 },
+                  "red_buff":  {
+                                   "glint":  false,
+                                   "category":  "COMPLETED",
+                                   "src":  "/assets/items/fire_charge.png"
+                               },
+                  "iron_sword":  {
+                                     "glint":  false,
+                                     "category":  "COMPONENT",
+                                     "src":  "/assets/items/iron_sword.png"
+                                 },
+                  "emblem_raider":  {
+                                        "glint":  true,
+                                        "category":  "EMBLEM",
+                                        "src":  "/assets/items/ominous_bottle.png"
+                                    },
+                  "wits_end":  {
+                                   "glint":  true,
+                                   "category":  "ARTIFACT",
+                                   "src":  "/assets/items/amethyst_shard.png"
+                               },
+                  "frying_pan":  {
+                                     "glint":  false,
+                                     "category":  "COMPONENT",
+                                     "src":  "/assets/items/golden_pickaxe.png"
+                                 },
+                  "protectors_vow":  {
+                                         "glint":  false,
+                                         "category":  "COMPLETED",
+                                         "src":  "/assets/items/chainmail_chestplate.png"
+                                     },
+                  "ionic_spark":  {
+                                      "glint":  false,
+                                      "category":  "COMPLETED",
+                                      "src":  "/assets/items/soul_lantern.png"
+                                  },
+                  "emblem_void_end":  {
+                                          "glint":  true,
+                                          "category":  "EMBLEM",
+                                          "src":  "/assets/items/ender_eye.png"
+                                      },
+                  "emblem_multistriker":  {
+                                              "glint":  true,
+                                              "category":  "EMBLEM",
+                                              "src":  "/assets/items/trident.png"
+                                          },
+                  "seekers_armguard":  {
+                                           "glint":  true,
+                                           "category":  "ARTIFACT",
+                                           "src":  "/assets/items/quartz.png"
+                                       },
+                  "mittens":  {
+                                  "glint":  true,
+                                  "category":  "ARTIFACT",
+                                  "src":  "/assets/items/feather.png"
+                              },
+                  "sunfire_cape":  {
+                                       "glint":  false,
+                                       "category":  "COMPLETED",
+                                       "src":  "/assets/items/magma_block.png"
+                                   },
+                  "spear_of_shojin":  {
+                                          "glint":  false,
+                                          "category":  "COMPLETED",
+                                          "src":  "/assets/items/trident.png"
+                                      },
+                  "eternal_pact":  {
+                                       "glint":  true,
+                                       "category":  "ARTIFACT",
+                                       "src":  "/assets/items/soul_torch.png"
+                                   },
+                  "emblem_mythic":  {
+                                        "glint":  true,
+                                        "category":  "EMBLEM",
+                                        "src":  "/assets/items/amethyst_cluster.png"
+                                    },
+                  "the_indomitable":  {
+                                          "glint":  true,
+                                          "category":  "ARTIFACT",
+                                          "src":  "/assets/items/deepslate_bricks.png"
+                                      },
+                  "emblem_rebel_swine":  {
+                                             "glint":  true,
+                                             "category":  "EMBLEM",
+                                             "src":  "/assets/items/piglin_head.png"
+                                         },
+                  "blaze_rod":  {
+                                    "glint":  false,
+                                    "category":  "COMPONENT",
+                                    "src":  "/assets/items/blaze_rod.png"
+                                },
+                  "titanic_hydra":  {
+                                        "glint":  true,
+                                        "category":  "ARTIFACT",
+                                        "src":  "/assets/items/diamond_pickaxe.png"
+                                    },
+                  "emblem_quickstriker":  {
+                                              "glint":  true,
+                                              "category":  "EMBLEM",
+                                              "src":  "/assets/items/feather.png"
+                                          },
+                  "gold_force":  {
+                                     "glint":  true,
+                                     "category":  "GOLDEN_SWINE",
+                                     "src":  "/assets/items/golden_chestplate.png"
+                                 },
+                  "emblem_arthropod":  {
+                                           "glint":  true,
+                                           "category":  "EMBLEM",
+                                           "src":  "/assets/items/spider_eye.png"
+                                       },
+                  "magnetic_remover":  {
+                                           "glint":  false,
+                                           "category":  "CONSUMABLE",
+                                           "src":  "/assets/items/shears.png"
+                                       },
+                  "emblem_richer":  {
+                                        "glint":  true,
+                                        "category":  "EMBLEM",
+                                        "src":  "/assets/items/gold_block.png"
+                                    },
+                  "bow":  {
+                              "glint":  false,
+                              "category":  "COMPONENT",
+                              "src":  "/assets/items/bow.png"
+                          },
+                  "tacticians_shield":  {
+                                            "glint":  true,
+                                            "category":  "TACTICIAN",
+                                            "src":  "/assets/items/shield.png"
+                                        },
+                  "emblem_wildlife":  {
+                                          "glint":  true,
+                                          "category":  "EMBLEM",
+                                          "src":  "/assets/items/honeycomb.png"
+                                      },
+                  "hand_of_justice":  {
+                                          "glint":  false,
+                                          "category":  "COMPLETED",
+                                          "src":  "/assets/items/golden_carrot.png"
+                                      },
+                  "emblem_pit_fighter":  {
+                                             "glint":  true,
+                                             "category":  "EMBLEM",
+                                             "src":  "/assets/items/netherite_axe.png"
+                                         },
+                  "infinity_edge":  {
+                                        "glint":  false,
+                                        "category":  "COMPLETED",
+                                        "src":  "/assets/items/diamond_sword.png"
+                                    },
+                  "gold_fury":  {
+                                    "glint":  true,
+                                    "category":  "GOLDEN_SWINE",
+                                    "src":  "/assets/items/golden_axe.png"
+                                },
+                  "hullcrusher":  {
+                                      "glint":  true,
+                                      "category":  "ARTIFACT",
+                                      "src":  "/assets/items/stone_axe.png"
+                                  },
+                  "aegis_of_dusk":  {
+                                        "glint":  true,
+                                        "category":  "ARTIFACT",
+                                        "src":  "/assets/items/crying_obsidian.png"
+                                    },
+                  "forbidden_idol":  {
+                                         "glint":  true,
+                                         "category":  "ARTIFACT",
+                                         "src":  "/assets/items/bell.png"
+                                     },
+                  "strikers_flail":  {
+                                         "glint":  false,
+                                         "category":  "COMPLETED",
+                                         "src":  "/assets/items/diamond_axe.png"
+                                     },
+                  "deathblade":  {
+                                     "glint":  false,
+                                     "category":  "COMPLETED",
+                                     "src":  "/assets/items/netherite_sword.png"
+                                 },
+                  "emblem_bruiser":  {
+                                         "glint":  true,
+                                         "category":  "EMBLEM",
+                                         "src":  "/assets/items/golden_apple.png"
+                                     },
+                  "giant_slayer":  {
+                                       "glint":  false,
+                                       "category":  "COMPLETED",
+                                       "src":  "/assets/items/crossbow.png"
+                                   },
+                  "emblem_sorcerer":  {
+                                          "glint":  true,
+                                          "category":  "EMBLEM",
+                                          "src":  "/assets/items/enchanted_book.png"
+                                      },
+                  "gold_bombardment":  {
+                                           "glint":  true,
+                                           "category":  "GOLDEN_SWINE",
+                                           "src":  "/assets/items/golden_sword.png"
+                                       },
+                  "bloodthirster":  {
+                                        "glint":  false,
+                                        "category":  "COMPLETED",
+                                        "src":  "/assets/items/iron_axe.png"
+                                    },
+                  "phantom_membrane":  {
+                                           "glint":  false,
+                                           "category":  "COMPONENT",
+                                           "src":  "/assets/items/phantom_membrane.png"
+                                       },
+                  "void_staff":  {
+                                     "glint":  false,
+                                     "category":  "COMPLETED",
+                                     "src":  "/assets/items/ender_eye.png"
+                                 },
+                  "hextech_gunblade":  {
+                                           "glint":  false,
+                                           "category":  "COMPLETED",
+                                           "src":  "/assets/items/ender_pearl.png"
+                                       },
+                  "gold_collector":  {
+                                         "glint":  true,
+                                         "category":  "ARTIFACT",
+                                         "src":  "/assets/items/gold_ingot.png"
+                                     },
+                  "leather_belt":  {
+                                       "glint":  false,
+                                       "category":  "COMPONENT",
+                                       "src":  "/assets/items/leather.png"
+                                   },
+                  "statikk_shiv":  {
+                                       "glint":  true,
+                                       "category":  "ARTIFACT",
+                                       "src":  "/assets/items/redstone_torch.png"
+                                   },
+                  "archangels_staff":  {
+                                           "glint":  false,
+                                           "category":  "COMPLETED",
+                                           "src":  "/assets/items/end_rod.png"
+                                       },
+                  "horizon_focus":  {
+                                        "glint":  true,
+                                        "category":  "ARTIFACT",
+                                        "src":  "/assets/items/spyglass.png"
+                                    },
+                  "emblem_undead":  {
+                                        "glint":  true,
+                                        "category":  "EMBLEM",
+                                        "src":  "/assets/items/zombie_head.png"
+                                    },
+                  "emblem_bloodthirsty":  {
+                                              "glint":  true,
+                                              "category":  "EMBLEM",
+                                              "src":  "/assets/items/redstone.png"
+                                          },
+                  "crownguard":  {
+                                     "glint":  false,
+                                     "category":  "COMPLETED",
+                                     "src":  "/assets/items/iron_helmet.png"
+                                 },
+                  "tacticians_cape":  {
+                                          "glint":  true,
+                                          "category":  "TACTICIAN",
+                                          "src":  "/assets/items/phantom_membrane.png"
+                                      },
+                  "warmogs_armor":  {
+                                        "glint":  false,
+                                        "category":  "COMPLETED",
+                                        "src":  "/assets/items/golden_apple.png"
+                                    },
+                  "golden_shovel":  {
+                                        "glint":  false,
+                                        "category":  "COMPONENT",
+                                        "src":  "/assets/items/golden_shovel.png"
+                                    },
+                  "nashors_tooth":  {
+                                        "glint":  false,
+                                        "category":  "COMPLETED",
+                                        "src":  "/assets/items/spider_eye.png"
+                                    },
+                  "fishbones":  {
+                                    "glint":  true,
+                                    "category":  "ARTIFACT",
+                                    "src":  "/assets/items/bone.png"
+                                },
+                  "ghast_tear":  {
+                                     "glint":  false,
+                                     "category":  "COMPONENT",
+                                     "src":  "/assets/items/ghast_tear.png"
+                                 },
+                  "manazane":  {
+                                   "glint":  true,
+                                   "category":  "ARTIFACT",
+                                   "src":  "/assets/items/diamond.png"
+                               },
+                  "morellonomicon":  {
+                                         "glint":  false,
+                                         "category":  "COMPLETED",
+                                         "src":  "/assets/items/writable_book.png"
+                                     },
+                  "evenshroud":  {
+                                     "glint":  false,
+                                     "category":  "COMPLETED",
+                                     "src":  "/assets/items/blue_ice.png"
+                                 },
+                  "lich_bane":  {
+                                    "glint":  true,
+                                    "category":  "ARTIFACT",
+                                    "src":  "/assets/items/golden_sword.png"
+                                },
+                  "iron_chestplate":  {
+                                          "glint":  false,
+                                          "category":  "COMPONENT",
+                                          "src":  "/assets/items/iron_chestplate.png"
+                                      },
+                  "spirit_visage":  {
+                                        "glint":  false,
+                                        "category":  "COMPLETED",
+                                        "src":  "/assets/items/totem_of_undying.png"
+                                    },
+                  "blighting_jewel":  {
+                                          "glint":  true,
+                                          "category":  "ARTIFACT",
+                                          "src":  "/assets/items/amethyst_cluster.png"
+                                      },
+                  "talisman_of_ascension":  {
+                                                "glint":  true,
+                                                "category":  "ARTIFACT",
+                                                "src":  "/assets/items/conduit.png"
+                                            },
+                  "steadfast_heart":  {
+                                          "glint":  false,
+                                          "category":  "COMPLETED",
+                                          "src":  "/assets/items/heart_of_the_sea.png"
+                                      },
+                  "emblem_steadfast":  {
+                                           "glint":  true,
+                                           "category":  "EMBLEM",
+                                           "src":  "/assets/items/netherite_chestplate.png"
+                                       },
+                  "silvermere_dawn":  {
+                                          "glint":  true,
+                                          "category":  "ARTIFACT",
+                                          "src":  "/assets/items/iron_hoe.png"
+                                      },
+                  "titans_resolve":  {
+                                         "glint":  false,
+                                         "category":  "COMPLETED",
+                                         "src":  "/assets/items/netherite_chestplate.png"
+                                     },
+                  "aegis_of_dawn":  {
+                                        "glint":  true,
+                                        "category":  "ARTIFACT",
+                                        "src":  "/assets/items/sunflower.png"
+                                    },
+                  "quicksilver":  {
+                                      "glint":  false,
+                                      "category":  "COMPLETED",
+                                      "src":  "/assets/items/elytra.png"
+                                  },
+                  "jeweled_gauntlet":  {
+                                           "glint":  false,
+                                           "category":  "COMPLETED",
+                                           "src":  "/assets/items/emerald_block.png"
+                                       },
+                  "emblem_duelist":  {
+                                         "glint":  true,
+                                         "category":  "EMBLEM",
+                                         "src":  "/assets/items/golden_sword.png"
+                                     },
+                  "emerald":  {
+                                  "glint":  false,
+                                  "category":  "COMPONENT",
+                                  "src":  "/assets/items/emerald.png"
+                              },
+                  "emblem_four_blessings":  {
+                                                "glint":  true,
+                                                "category":  "EMBLEM",
+                                                "src":  "/assets/items/sniffer_egg.png"
+                                            },
+                  "emblem_choreographer":  {
+                                               "glint":  true,
+                                               "category":  "EMBLEM",
+                                               "src":  "/assets/items/bell.png"
+                                           },
+                  "emblem_vast_ocean":  {
+                                            "glint":  true,
+                                            "category":  "EMBLEM",
+                                            "src":  "/assets/items/heart_of_the_sea.png"
+                                        },
+                  "rabadons_deathcap":  {
+                                            "glint":  false,
+                                            "category":  "COMPLETED",
+                                            "src":  "/assets/items/dragon_head.png"
+                                        },
+                  "emblem_warden":  {
+                                        "glint":  true,
+                                        "category":  "EMBLEM",
+                                        "src":  "/assets/items/shield.png"
+                                    },
+                  "hellfire_hatchet":  {
+                                           "glint":  true,
+                                           "category":  "ARTIFACT",
+                                           "src":  "/assets/items/netherite_hoe.png"
+                                       },
+                  "rapid_firecannon":  {
+                                           "glint":  true,
+                                           "category":  "ARTIFACT",
+                                           "src":  "/assets/items/firework_rocket.png"
+                                       },
+                  "blue_buff":  {
+                                    "glint":  false,
+                                    "category":  "COMPLETED",
+                                    "src":  "/assets/items/lapis_lazuli.png"
+                                },
+                  "thiefs_gloves":  {
+                                        "glint":  false,
+                                        "category":  "COMPLETED",
+                                        "src":  "/assets/items/rabbit_foot.png"
+                                    },
+                  "dragons_claw":  {
+                                       "glint":  false,
+                                       "category":  "COMPLETED",
+                                       "src":  "/assets/items/dragon_breath.png"
+                                   },
+                  "steraks_gage":  {
+                                       "glint":  false,
+                                       "category":  "COMPLETED",
+                                       "src":  "/assets/items/mace.png"
+                                   },
+                  "edge_of_night":  {
+                                        "glint":  false,
+                                        "category":  "COMPLETED",
+                                        "src":  "/assets/items/wither_rose.png"
+                                    },
+                  "cappa_juice":  {
+                                      "glint":  true,
+                                      "category":  "ARTIFACT",
+                                      "src":  "/assets/items/red_mushroom.png"
+                                  },
+                  "moguls_mail":  {
+                                      "glint":  true,
+                                      "category":  "ARTIFACT",
+                                      "src":  "/assets/items/golden_leggings.png"
+                                  },
+                  "gold_vitality":  {
+                                        "glint":  true,
+                                        "category":  "GOLDEN_SWINE",
+                                        "src":  "/assets/items/golden_apple.png"
+                                    },
+                  "emblem_renegade":  {
+                                          "glint":  true,
+                                          "category":  "EMBLEM",
+                                          "src":  "/assets/items/diamond_sword.png"
+                                      },
+                  "adaptive_helm":  {
+                                        "glint":  false,
+                                        "category":  "COMPLETED",
+                                        "src":  "/assets/items/turtle_helmet.png"
+                                    },
+                  "emblem_deadeye":  {
+                                         "glint":  true,
+                                         "category":  "EMBLEM",
+                                         "src":  "/assets/items/spyglass.png"
+                                     },
+                  "emblem_song_of_the_sky":  {
+                                                 "glint":  true,
+                                                 "category":  "EMBLEM",
+                                                 "src":  "/assets/items/note_block.png"
+                                             },
+                  "emblem_disruptor":  {
+                                           "glint":  true,
+                                           "category":  "EMBLEM",
+                                           "src":  "/assets/items/amethyst_shard.png"
+                                       },
+                  "gargoyle_stoneplate":  {
+                                              "glint":  false,
+                                              "category":  "COMPLETED",
+                                              "src":  "/assets/items/cobblestone.png"
+                                          },
+                  "dawncore":  {
+                                   "glint":  true,
+                                   "category":  "ARTIFACT",
+                                   "src":  "/assets/items/glowstone_dust.png"
+                               },
+                  "ludens_tempest":  {
+                                         "glint":  true,
+                                         "category":  "ARTIFACT",
+                                         "src":  "/assets/items/wind_charge.png"
+                                     },
+                  "bramble_vest":  {
+                                       "glint":  false,
+                                       "category":  "COMPLETED",
+                                       "src":  "/assets/items/obsidian.png"
+                                   }
+              }
+}

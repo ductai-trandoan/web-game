@@ -101,7 +101,15 @@ class CombatUnit {
 		this.col = col;
 		this.x = col + 0.5;
 		this.z = row + 0.5;
-		this.moveCd = 0.08;
+		this.moveCd = 0.04;
+		this.isMoving = false;
+		this.moveFromX = this.x;
+		this.moveFromZ = this.z;
+		this.moveToX = this.x;
+		this.moveToZ = this.z;
+		this.moveElapsed = 0;
+		this.moveDuration = 0;
+		this.moveRetryCd = 0;
 		this.origins = effectiveOrigins(src);
 		this.traitClass = effectiveClass(src);
 		this.role = effectiveRole(src);
@@ -207,6 +215,7 @@ class CombatUnit {
 			this.critDamage += Math.floor((this.critChance - 1.0) / 0.15) * 0.05;
 			this.critChance = 1.0;
 		}
+		if (this.champId === 'zombie') bHpPct += 0.30;
 		this.maxHp *= 1 + bHpPct;
 		this.ad *= (1 + bAdPct / 100) * Math.pow(1.15, dbCount);
 		this.ap = (this.ap + bApPct) * Math.pow(1.15, capCount);
@@ -256,14 +265,17 @@ class CombatUnit {
 		this.creeperDetonated = false;
 		this.skeletonBuffSec = 0;
 		this.skeletonBonusDmg = 0;
+		this.skeletonAdBonus = 0;
 		this.cowHealReady = false;
 		this.chickenBuffSec = 0;
 		this.chickenAsPct = 0;
+		this.chickenAdBonus = 0;
 		this.moobloomHotSec = 0;
 		this.moobloomHotPerSec = 0;
 		this.moobloomBashReady = false;
 		this.parrotAscended = false;
 		this.vindicatorEnrageSec = 0;
+		this.vindicatorDurBonus = 0;
 		this.creeper2Empowered = 0;
 		this.ocelotSec = 0;
 		this.rabbitShots = 0;
@@ -271,6 +283,7 @@ class CombatUnit {
 		this.armadilloSec = 0;
 		this.armadilloHealPerSec = 0;
 		this.armadilloBurstDmg = 0;
+		this.armadilloDurBonus = 0;
 		this.tropicalAllyId = null;
 		this.tropicalBubblesLeft = 0;
 		this.tropicalBubbleDmg = 0;
@@ -282,6 +295,7 @@ class CombatUnit {
 		this.tuffShots = 0;
 		this.tuffBonusDmg = 0;
 		this.crabBraceSec = 0;
+		this.crabResBonus = 0;
 		this.crabEmpowered = false;
 		this.fireflySec = 0;
 		this.fireflyDps = 0;
@@ -308,6 +322,9 @@ class CombatUnit {
 		this.maulerCleaveReady = false;
 		this.capybaraDanceSec = 0;
 		this.capybaraPerSec = 0;
+		this.capybaraPassiveToggle = false;
+		this.capybaraAsBuffSec = 0;
+		this.capybaraAsBuffPct = 0;
 		this.beeOmnivampStacks = 0;
 		this.ravagerPetrifySec = 0;
 		this.ravagerBlastPending = false;
@@ -319,6 +336,7 @@ class CombatUnit {
 		this.zoglinEndShield = 0;
 		this.snowGolemBalls = this.star >= 3 ? 10 : 6;
 		this.weaponsmithFurySec = 0;
+		this.weaponsmithLastTargetId = null;
 		this.endermanEnraged = false;
 		this.nautilusBuffSec = 0;
 		this.nautilusHotPerSec = 0;
@@ -348,6 +366,10 @@ class CombatUnit {
 		this.whaleDevourTargetId = null;
 		this.golemInfernalSec = 0;
 		this.herobrineFrenzySec = 0;
+		this.herobrineOmniBonus = 0;
+		this.vulnSec = 0;
+		this.meowHotSec = 0;
+		this.meowHotPerSec = 0;
 		this.periodicSkillTimerSec = 0;
 		this.dragonHazardSec = 0;
 		this.dragonHazardX = 0;
@@ -1097,7 +1119,14 @@ class CombatEngine {
 			}
 			if (u.crabBraceSec > 0) {
 				u.crabBraceSec = Math.max(0, u.crabBraceSec - dt);
-				if (u.crabBraceSec <= 0) u.crabEmpowered = true;
+				if (u.crabBraceSec <= 0) {
+					if (u.crabResBonus > 0) {
+						u.armor = Math.max(0, u.armor - u.crabResBonus);
+						u.mr = Math.max(0, u.mr - u.crabResBonus);
+						u.crabResBonus = 0;
+					}
+					u.crabEmpowered = true;
+				}
 				continue;
 			}
 			if (u.ravagerPetrifySec > 0) {
@@ -1144,8 +1173,26 @@ class CombatEngine {
 						if (!t) break;
 						const pct = u.star >= 3 ? 2.00 : u.star === 2 ? 1.30 : 0.85;
 						const apR = u.star >= 3 ? 0.20 : u.star === 2 ? 0.15 : 0.10;
-						this._pushEvent({ type: 'skillFx', fx: 'longn', x1: u.x, z1: u.z, x2: t.x, z2: t.z, color: '#fde047', theme: 'gold' });
-						this._dealDamage(u, t, (u.ad * pct + apR * u.ap) * 0.85, false, false, allies, enemies, true);
+						const dx = t.x - u.x, dz = t.z - u.z;
+						const len = Math.max(0.01, Math.hypot(dx, dz));
+						const nx = dx / len, nz = dz / len;
+						const endX = Math.max(0.3, Math.min(COLS - 0.3, u.x + nx * 6.5));
+						const endZ = Math.max(0.3, Math.min(TOTAL_ROWS - 0.3, u.z + nz * 6.5));
+						this._pushEvent({ type: 'skillFx', fx: 'longn', x1: u.x, z1: u.z, x2: endX, z2: endZ, color: '#fde047', theme: 'gold' });
+						const hitLine = enemies
+							.filter((e) => {
+								if (!e.alive || e.isCoral) return false;
+								const ex = e.x - u.x, ez = e.z - u.z;
+								const proj = ex * nx + ez * nz;
+								return proj >= -0.3 && proj <= 8.5 && Math.abs(ex * nz - ez * nx) <= 0.9;
+							})
+							.sort((a, b) => distTiles(u.x, u.z, a.x, a.z) - distTiles(u.x, u.z, b.x, b.z));
+						if (hitLine.length === 0 && t.alive) hitLine.push(t);
+						let arrowDmg = (u.ad * pct + apR * u.ap) * 0.85;
+						for (const e of hitLine) {
+							this._dealDamage(u, e, arrowDmg, false, false, allies, enemies, true);
+							arrowDmg *= 0.65;
+						}
 					}
 					continue;
 				}
@@ -1209,11 +1256,43 @@ class CombatEngine {
 				continue;
 			}
 
-			const dHex = hexDist(u.row, u.col, target.row, target.col);
 			const effRange = Math.max(1, Math.round(u.range || 1));
-			u.facing = Math.atan2(target.z - u.z, target.x - u.x);
+
+			// Continuous linear hex-to-hex traversal with seamless multi-hex chaining (zero pause between tiles)
+			if (u.isMoving) {
+				u.moveElapsed += dt * otMult;
+				if (u.moveElapsed < u.moveDuration) {
+					const p = Math.max(0, Math.min(1, u.moveElapsed / Math.max(0.001, u.moveDuration)));
+					u.x = u.moveFromX + (u.moveToX - u.moveFromX) * p;
+					u.z = u.moveFromZ + (u.moveToZ - u.moveFromZ) * p;
+					u.facing = Math.atan2(u.moveToZ - u.moveFromZ, u.moveToX - u.moveFromX);
+					continue;
+				}
+				const overflow = Math.max(0, u.moveElapsed - u.moveDuration);
+				u.x = u.moveToX;
+				u.z = u.moveToZ;
+				u.isMoving = false;
+				u.moveElapsed = 0;
+				u.moveDuration = 0;
+
+				const arrivedDist = hexDist(u.row, u.col, target.row, target.col);
+				if (arrivedDist > effRange) {
+					const nextCell = this._findNextHexStep(u, target);
+					if (nextCell) {
+						this._beginHexMove(u, nextCell[0], nextCell[1], overflow);
+						continue;
+					}
+					u.moveRetryCd = 0.10;
+				} else {
+					u.facing = Math.atan2(target.z - u.z, target.x - u.x);
+					u.attackCd = Math.min(u.attackCd, 0.12);
+				}
+			}
+
+			const dHex = hexDist(u.row, u.col, target.row, target.col);
 
 			if (dHex <= effRange) {
+				u.facing = Math.atan2(target.z - u.z, target.x - u.x);
 				u.attackCd -= dt * otMult;
 				if (u.attackCd <= 0) {
 					const effAs = Math.max(0.25, Math.min(5.0, this._effectiveAs(u)));
@@ -1221,14 +1300,14 @@ class CombatEngine {
 					this._performAttackOrSkill(u, target, allies, enemies);
 				}
 			} else {
-				u.moveCd -= dt * otMult;
-				if (u.moveCd <= 0) {
+				u.moveRetryCd = Math.max(0, (u.moveRetryCd || 0) - dt * otMult);
+				if (u.moveRetryCd <= 0) {
 					const nextCell = this._findNextHexStep(u, target);
 					if (nextCell) {
-						this._placeAtHex(u, nextCell[0], nextCell[1]);
-						u.moveCd = 0.48;
+						this._beginHexMove(u, nextCell[0], nextCell[1], 0);
 					} else {
-						u.moveCd = 0.16;
+						u.facing = Math.atan2(target.z - u.z, target.x - u.x);
+						u.moveRetryCd = 0.12;
 					}
 				}
 			}
@@ -1452,6 +1531,15 @@ class CombatEngine {
 				if (u.shredSec > 0) u.shredSec--;
 				if (u.chillSec > 0) u.chillSec--;
 				if (u.dazzleSec > 0) u.dazzleSec--;
+				if (u.vulnSec > 0) u.vulnSec--;
+				if (u.capybaraAsBuffSec > 0) {
+					u.capybaraAsBuffSec--;
+					if (u.capybaraAsBuffSec <= 0) u.capybaraAsBuffPct = 0;
+				}
+				if (u.meowHotSec > 0) {
+					u.meowHotSec--;
+					this._heal(u, u.meowHotPerSec);
+				}
 
 				// DoT ticks
 				if (u.dotEffects.length > 0) {
@@ -1652,8 +1740,23 @@ class CombatEngine {
 				}
 
 				// 1-cost & periodic unit passives/auras
-				if (u.skeletonBuffSec > 0) u.skeletonBuffSec--;
-				if (u.chickenBuffSec > 0) u.chickenBuffSec--;
+				if (u.skeletonBuffSec > 0) {
+					u.skeletonBuffSec--;
+					if (u.skeletonBuffSec <= 0 && u.skeletonAdBonus > 0) {
+						u.ad = Math.max(1, u.ad - u.skeletonAdBonus);
+						u.skeletonAdBonus = 0;
+					}
+				}
+				if (u.chickenBuffSec > 0) {
+					u.chickenBuffSec--;
+					if (u.chickenBuffSec <= 0) {
+						u.chickenAsPct = 0;
+						if (u.chickenAdBonus > 0) {
+							u.ad = Math.max(1, u.ad - u.chickenAdBonus);
+							u.chickenAdBonus = 0;
+						}
+					}
+				}
 				if (u.moobloomHotSec > 0) {
 					u.moobloomHotSec--;
 					this._heal(u, u.moobloomHotPerSec);
@@ -1679,17 +1782,29 @@ class CombatEngine {
 						}
 					}
 				}
-				// 2-cost periodic passives/DOTs/auras
-				if (u.vindicatorEnrageSec > 0) u.vindicatorEnrageSec--;
+				// 2-cost periodic passives/auras
+				if (u.vindicatorEnrageSec > 0) {
+					u.vindicatorEnrageSec--;
+					if (u.vindicatorEnrageSec <= 0 && u.vindicatorDurBonus > 0) {
+						u.durability = Math.max(0, u.durability - u.vindicatorDurBonus);
+						u.vindicatorDurBonus = 0;
+					}
+				}
 				if (u.ocelotSec > 0) u.ocelotSec--;
 				if (u.armadilloSec > 0) {
 					u.armadilloSec--;
 					this._heal(u, u.armadilloHealPerSec);
-					if (u.armadilloSec <= 0 && u.armadilloBurstDmg > 0) {
-						this._pushEvent({ type: 'ring', x: u.x, z: u.z, radius: 1.8, color: '#eab308', theme: 'sand' });
-						for (const e of team.opp) {
-							if (e.alive && distTiles(u.x, u.z, e.x, e.z) <= 1.75) {
-								this._dealDamage(u, e, u.armadilloBurstDmg, true, false, team.units, team.opp, true);
+					if (u.armadilloSec <= 0) {
+						if (u.armadilloDurBonus > 0) {
+							u.durability = Math.max(0, u.durability - u.armadilloDurBonus);
+							u.armadilloDurBonus = 0;
+						}
+						if (u.armadilloBurstDmg > 0) {
+							this._pushEvent({ type: 'ring', x: u.x, z: u.z, radius: 1.8, color: '#eab308', theme: 'sand' });
+							for (const e of team.opp) {
+								if (e.alive && distTiles(u.x, u.z, e.x, e.z) <= 1.75) {
+									this._dealDamage(u, e, u.armadilloBurstDmg, true, false, team.units, team.opp, true);
+								}
 							}
 						}
 					}
@@ -1722,7 +1837,10 @@ class CombatEngine {
 						}
 					}
 					if (u.mooshroomSec <= 0 && u.shield > 0) {
-						this._heal(u, u.shield * 0.40);
+						const remSh = u.skillShield > 0 ? Math.min(u.shield, u.skillShield) : u.shield;
+						u.shield = Math.max(0, u.shield - remSh);
+						u.skillShield = 0;
+						this._heal(u, remSh * 0.40);
 					}
 				}
 				if (u.fireflySec > 0) {
@@ -1767,26 +1885,60 @@ class CombatEngine {
 					}
 				}
 				if (u.iceologerStormSec > 0) {
+					const stormTick = 4 - u.iceologerStormSec; // 0, 1, 2, 3
+					const stormRad = 1.45 + stormTick * 0.38;
 					u.iceologerStormSec--;
 					const near = team.opp.filter((e) => e.alive).sort((a, b) => distTiles(u.iceologerX, u.iceologerZ, a.x, a.z) - distTiles(u.iceologerX, u.iceologerZ, b.x, b.z))[0];
 					if (near) {
 						const sd = Math.max(0.01, distTiles(u.iceologerX, u.iceologerZ, near.x, near.z));
-						const move = Math.min(0.7, sd);
+						const move = Math.min(0.85, sd);
 						u.iceologerX += ((near.x - u.iceologerX) / sd) * move;
 						u.iceologerZ += ((near.z - u.iceologerZ) / sd) * move;
 					}
-					this._pushEvent({ type: 'ring', x: u.iceologerX, z: u.iceologerZ, radius: 1.85, color: '#67e8f9', theme: 'frost' });
+					this._pushEvent({ type: 'ring', x: u.iceologerX, z: u.iceologerZ, radius: stormRad, color: '#67e8f9', theme: 'frost' });
 					for (const e of team.opp) {
-						if (e.alive && distTiles(u.iceologerX, u.iceologerZ, e.x, e.z) <= 1.9) {
+						if (!e.alive) continue;
+						const ed = distTiles(u.iceologerX, u.iceologerZ, e.x, e.z);
+						if (ed <= stormRad) {
 							e.chillSec = Math.max(e.chillSec, 3);
-							this._dealDamage(u, e, u.iceologerDps, true, false, team.units, team.opp, true);
+							const falloff = Math.max(0.25, 1.0 - Math.max(0, ed - 0.75) * 0.60);
+							this._dealDamage(u, e, u.iceologerDps * falloff, true, false, team.units, team.opp, true);
 						}
+					}
+				}
+				if (u.champId === 'mauler' && sec % 4 === 0) {
+					u.maulerCleaveReady = true;
+				}
+				if (u.champId === 'capybara' && sec % 3 === 0) {
+					u.capybaraPassiveToggle = !u.capybaraPassiveToggle;
+					if (u.capybaraPassiveToggle) {
+						const lowAlly = team.units.filter((a) => a.alive && !a.isCoral).sort((a, b) => a.hp / Math.max(1, a.maxHp) - b.hp / Math.max(1, b.maxHp))[0];
+						if (lowAlly) {
+							const hR = u.star >= 3 ? 3.00 : u.star === 2 ? 2.00 : 1.40;
+							this._heal(lowAlly, hR * u.ap);
+							if (lowAlly !== u) this._pushEvent({ type: 'allyBeam', x1: u.x, z1: u.z, x2: lowAlly.x, z2: lowAlly.z, color: '#4ade80' });
+						}
+					} else {
+						const carry = team.units.filter((a) => a.alive && !a.isCoral && a !== u).sort((a, b) => (b.ad + b.ap) - (a.ad + a.ap))[0] || u;
+						carry.capybaraAsBuffSec = Math.max(carry.capybaraAsBuffSec, 4);
+						carry.capybaraAsBuffPct = Math.max(carry.capybaraAsBuffPct, u.star >= 3 ? 0.50 : u.star === 2 ? 0.38 : 0.30);
+						if (carry !== u) this._pushEvent({ type: 'allyBeam', x1: u.x, z1: u.z, x2: carry.x, z2: carry.z, color: '#fb923c' });
 					}
 				}
 				if (u.capybaraDanceSec > 0) {
 					u.capybaraDanceSec--;
 					this._heal(u, u.capybaraPerSec);
 					this._pushEvent({ type: 'ring', x: u.x, z: u.z, radius: 1.5, color: '#f9a8d4', theme: 'petal' });
+				}
+				if (u.champId === 'nautilus') {
+					const effAs = Math.max(0.25, this._effectiveAs(u));
+					if (u.effectiveMaxMana() > 0) this._addMana(u, 5 * effAs);
+					const trailDps = (u.star >= 3 ? 0.45 : u.star === 2 ? 0.22 : 0.13) * u.ap;
+					for (const e of team.opp) {
+						if (e.alive && !e.isCoral && distTiles(u.x, u.z, e.x, e.z) <= 1.85) {
+							this._dealDamage(u, e, trailDps, true, false, team.units, team.opp, false);
+						}
+					}
 				}
 				if (u.piglinGoldSec > 0) {
 					u.piglinGoldSec--;
@@ -1907,7 +2059,13 @@ class CombatEngine {
 						this._dealDamage(u, dest, u.ad * 2.10, false, false, team.units, team.opp, true);
 					}
 				}
-				if (u.herobrineFrenzySec > 0) u.herobrineFrenzySec--;
+				if (u.herobrineFrenzySec > 0) {
+					u.herobrineFrenzySec--;
+					if (u.herobrineFrenzySec <= 0 && u.herobrineOmniBonus > 0) {
+						u.omnivamp = Math.max(0, u.omnivamp - u.herobrineOmniBonus);
+						u.herobrineOmniBonus = 0;
+					}
+				}
 				if (u.dragonHazardSec > 0) {
 					u.dragonHazardSec--;
 					this._pushEvent({ type: 'skillFx', fx: 'dragon_hazard', x1: u.dragonHazardX, z1: u.dragonHazardZ, x2: u.dragonHazardX, z2: u.dragonHazardZ, color: '#a855f7', theme: 'void' });
@@ -1954,6 +2112,7 @@ class CombatEngine {
 			as += u.def.as * u.illusionerAsBuffPct * (u.illusionerAsBuffSec / 4);
 		}
 		if (u.frogWarmBoostSec > 0 && u.frogWarmBoostPct > 0) as += u.def.as * u.frogWarmBoostPct;
+		if (u.capybaraAsBuffSec > 0 && u.capybaraAsBuffPct > 0) as += u.def.as * u.capybaraAsBuffPct;
 		if (u.herobrineFrenzySec > 0) as += u.def.as * 0.45;
 		if (u.hasItem('hellfire_hatchet')) {
 			const missPct = Math.max(0, 100 * (1 - u.hp / Math.max(1, u.maxHp)));
@@ -1984,6 +2143,31 @@ class CombatEngine {
 		u.col = Math.max(0, Math.min(COLS - 1, Math.round(col)));
 		u.x = u.col + 0.5;
 		u.z = u.row + 0.5;
+		u.isMoving = false;
+		u.moveFromX = u.x;
+		u.moveFromZ = u.z;
+		u.moveToX = u.x;
+		u.moveToZ = u.z;
+		u.moveElapsed = 0;
+		u.moveDuration = 0;
+	}
+
+	_beginHexMove(u, nextRow, nextCol, carrySec = 0) {
+		u.moveFromX = u.x;
+		u.moveFromZ = u.z;
+		u.row = Math.max(0, Math.min(TOTAL_ROWS - 1, Math.round(nextRow)));
+		u.col = Math.max(0, Math.min(COLS - 1, Math.round(nextCol)));
+		u.moveToX = u.col + 0.5;
+		u.moveToZ = u.row + 0.5;
+		const stepDist = Math.max(0.5, Math.hypot(u.moveToX - u.moveFromX, u.moveToZ - u.moveFromZ));
+		const MOVE_TILES_PER_SEC = 2.25;
+		u.moveDuration = stepDist / MOVE_TILES_PER_SEC;
+		u.moveElapsed = Math.min(u.moveDuration * 0.99, Math.max(0, carrySec));
+		u.isMoving = true;
+		const p = u.moveDuration > 0 ? u.moveElapsed / u.moveDuration : 1;
+		u.x = u.moveFromX + (u.moveToX - u.moveFromX) * p;
+		u.z = u.moveFromZ + (u.moveToZ - u.moveFromZ) * p;
+		u.facing = Math.atan2(u.moveToZ - u.moveFromZ, u.moveToX - u.moveFromX);
 	}
 
 	_findNearestFreeHex(targetRow, targetCol, ignoreUnit = null, preferDr = 0) {
@@ -2287,8 +2471,8 @@ class CombatEngine {
 		}
 
 		// Basic Attack
-		const isMagicAuto = u.champId === 'bat' || u.champId === 'mammoth';
-		const raw = u.champId === 'bat' ? u.ap * (u.star >= 3 ? 1.15 : u.star === 2 ? 0.75 : 0.50) : u.ad;
+		const isMagicAuto = u.champId === 'mammoth';
+		const raw = u.ad;
 		const theme = this._themeForUnit(u);
 		const colorMap = {
 			fire: '#f97316', frost: '#67e8f9', void: '#c084fc', poison: '#4ade80',
@@ -2300,15 +2484,29 @@ class CombatEngine {
 		this._pushEvent({
 			type: 'attack',
 			attackerId: u.id, targetId: target.id,
+			champId: u.champId,
+			star: u.star,
+			isBreezeForm: Boolean(u.isBreezeForm),
+			frogVariant: u.frogVariant || 'temperate',
+			zombieNautilusForm: Boolean(u.zombieNautilusForm),
 			x1: u.x, z1: u.z, x2: target.x, z2: target.z,
 			ranged: u.range >= 2, theme, color: evColor,
 		});
 		this._pushEvent({
 			type: u.range >= 2 ? 'projectile' : 'slash',
+			champId: u.champId,
+			isBreezeForm: Boolean(u.isBreezeForm),
+			frogVariant: u.frogVariant || 'temperate',
 			x1: u.x, z1: u.z, x2: target.x, z2: target.z,
 			color: evColor, theme,
 		});
-		this._dealDamage(u, target, raw, isMagicAuto, false, allies, enemies);
+		if (u.vindicatorEnrageSec > 0) {
+			const r = u.star >= 4 ? 3.50 : u.star === 3 ? 2.35 : u.star === 2 ? 1.60 : 1.10;
+			this._pushEvent({ type: 'slash', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#fb7185', theme: 'blood' });
+			this._dealDamage(u, target, u.ad * r, false, false, allies, enemies, true);
+		} else {
+			this._dealDamage(u, target, raw, isMagicAuto, false, allies, enemies);
+		}
 		if (u.hasItem('krakens_fury') && u.krakenStacks < 15) {
 			u.krakenStacks++;
 			u.ad *= 1.035;
@@ -2380,15 +2578,56 @@ class CombatEngine {
 			this._pushEvent({ type: 'skillFx', fx: 'moobloom_hit', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#fde047', theme: 'petal' });
 			this._dealDamage(u, target, u.maxHp * 0.15 + r * u.ap, true, false, allies, enemies, true);
 		}
-		if (u.vindicatorEnrageSec > 0 && target.alive) {
-			const r = u.star >= 4 ? 3.50 : u.star === 3 ? 2.35 : u.star === 2 ? 1.60 : 1.10;
-			this._pushEvent({ type: 'slash', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#fb7185', theme: 'blood' });
-			this._dealDamage(u, target, u.ad * r, false, false, allies, enemies, true);
-		}
 		if (u.creeper2Empowered > 0 && target.alive) {
 			u.creeper2Empowered--;
+			const adR = u.star >= 4 ? 5.60 : u.star === 3 ? 3.80 : u.star === 2 ? 2.50 : 1.75;
+			const healR = u.star >= 4 ? 3.20 : u.star === 3 ? 2.50 : u.star === 2 ? 1.95 : 1.50;
 			this._pushEvent({ type: 'explosion', x: target.x, z: target.z, radius: 1.3, color: '#f97316', theme: 'explosion' });
-			this._dealDamage(u, target, u.ad * 1.4 + u.ap * 0.9, true, false, allies, enemies, true);
+			this._dealDamage(u, target, u.ad * adR, false, false, allies, enemies, true);
+			this._heal(u, u.ap * healR);
+		}
+		if (u.champId === 'bat' && target.alive) {
+			const bAp = u.star >= 3 ? 1.15 : u.star === 2 ? 0.75 : 0.50;
+			this._dealDamage(u, target, u.ap * bAp, true, false, allies, enemies);
+		}
+		if (u.champId === 'shulker' && target.alive) {
+			const sAp = u.star >= 3 ? 1.15 : u.star === 2 ? 0.72 : 0.48;
+			this._dealDamage(u, target, u.ap * sAp, true, false, allies, enemies);
+		}
+		if (u.champId === 'wither_skeleton' && target.alive) {
+			const wsAd = u.star >= 3 ? 0.65 : u.star === 2 ? 0.45 : 0.30;
+			const wsAp = u.star >= 3 ? 0.65 : u.star === 2 ? 0.45 : 0.30;
+			this._dealDamage(u, target, u.ad * wsAd + u.ap * wsAp, true, false, allies, enemies);
+		}
+		if (u.champId === 'piglin_brute' && u.attackCount % 3 === 0 && target.alive) {
+			const pbR = u.star >= 3 ? 2.00 : u.star === 2 ? 1.05 : 0.70;
+			this._pushEvent({ type: 'slash', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#f5c451', theme: 'gold' });
+			this._dealDamage(u, target, u.ad * pbR, false, false, allies, enemies, true);
+		}
+		if (u.champId === 'weaponsmith') {
+			const switched = u.weaponsmithLastTargetId && u.weaponsmithLastTargetId !== target.id;
+			u.weaponsmithLastTargetId = target.id;
+			if (u.attackCount % 4 === 0 || switched) {
+				const wR = (u.star >= 3 ? 4.00 : u.star === 2 ? 1.90 : 1.25) * (u.attackCount % 4 === 0 ? 1.0 : 0.70);
+				this._pushEvent({ type: 'ring', x: target.x, z: target.z, radius: 1.5, color: '#f5c451', theme: 'gold' });
+				for (const e of enemies) {
+					if (e.alive && distTiles(target.x, target.z, e.x, e.z) <= 1.6) {
+						this._dealDamage(u, e, u.ad * wR, false, false, allies, enemies, true);
+					}
+				}
+			}
+		}
+		if (u.champId === 'desert_scorpion') {
+			const gain = (u._lastAtkCrit ? 0.10 : 0.05) * (u.ap / 100);
+			u.as += u.def.as * gain;
+		}
+		if (u.champId === 'enderman' && u.endermanEnraged && u._lastAtkCrit) {
+			this._pushEvent({ type: 'ring', x: target.x, z: target.z, radius: 1.5, color: '#a855f7', theme: 'void' });
+			for (const e of enemies) {
+				if (e !== target && e.alive && distTiles(target.x, target.z, e.x, e.z) <= 1.6) {
+					this._dealDamage(u, e, raw * 0.50, false, false, allies, enemies, false, true);
+				}
+			}
 		}
 		if (u.ocelotSec > 0 && target.alive) {
 			const adR = u.star >= 4 ? 1.75 : u.star === 3 ? 1.40 : 1.20;
@@ -2449,11 +2688,17 @@ class CombatEngine {
 			}
 		}
 		if (u.creeper3TntSec > 0 && target.alive) {
-			this._pushEvent({ type: 'explosion', x: target.x, z: target.z, radius: 1.6, color: '#f97316', theme: 'explosion' });
-			const tntDmg = u.ad * 1.15 + u.ap * 0.85;
-			for (const e of enemies) {
-				if (e.alive && distTiles(target.x, target.z, e.x, e.z) <= 1.65) {
-					this._dealDamage(u, e, tntDmg, true, false, allies, enemies, true);
+			const adR = u.star >= 3 ? 1.45 : u.star === 2 ? 0.95 : 0.65;
+			const apR = u.star >= 3 ? 0.55 : u.star === 2 ? 0.36 : 0.24;
+			for (let b = 0; b < 2; b++) {
+				const cur = target.alive ? target : this._findBestTarget(u, enemies);
+				if (!cur) break;
+				this._pushEvent({ type: 'explosion', x: cur.x, z: cur.z, radius: 1.5, color: '#f97316', theme: 'explosion' });
+				for (const e of enemies) {
+					if (e.alive && distTiles(cur.x, cur.z, e.x, e.z) <= 1.65) {
+						this._dealDamage(u, e, u.ad * adR, false, false, allies, enemies, true);
+						if (e.alive) this._dealDamage(u, e, u.ap * apR, true, false, allies, enemies, true);
+					}
 				}
 			}
 		}
@@ -2487,6 +2732,11 @@ class CombatEngine {
 			const bonus = u.ap * (u.star >= 3 ? 9.99 : u.star === 2 ? 1.5 : 1.0) * (u.mammothPhase2 ? 1.33 : 1) * (u.isAlphaWildlife ? 1.25 : 1);
 			this._pushEvent({ type: 'skillFx', fx: 'mammoth', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#67e8f9', theme: 'frost' });
 			if (target.alive) this._dealDamage(u, target, bonus, true, false, allies, enemies);
+			for (const e of enemies) {
+				if (e !== target && e.alive && distTiles(target.x, target.z, e.x, e.z) <= 1.65) {
+					this._dealDamage(u, e, bonus * 0.50, true, false, allies, enemies, false, true);
+				}
+			}
 		}
 		if (u.frogWarmOnHitMagic > 0 && target.alive) {
 			this._dealDamage(u, target, u.frogWarmOnHitMagic, true, false, allies, enemies);
@@ -2602,7 +2852,11 @@ class CombatEngine {
 			u.manazaneSec = 5;
 		}
 		for (const e of enemies) {
-			if (e.alive && e.hasItem('ionic_spark') && distTiles(u.x, u.z, e.x, e.z) <= 2.35 && u.effectiveMaxMana() > 0) {
+			if (!e.alive) continue;
+			if (e.champId === 'cow') {
+				this._addMana(e, 5);
+			}
+			if (e.hasItem('ionic_spark') && distTiles(u.x, u.z, e.x, e.z) <= 2.35 && u.effectiveMaxMana() > 0) {
 				this._pushEvent({ type: 'beam', x1: e.x, z1: e.z, x2: u.x, z2: u.z, color: '#fde047', theme: 'lightning' });
 				this._dealDamage(e, u, u.effectiveMaxMana() * 1.5, true, false, enemies, allies, false, true);
 				break;
@@ -2623,6 +2877,10 @@ class CombatEngine {
 		this._pushEvent({
 			type: 'cast',
 			unitId: u.id, champId: u.champId,
+			star: u.star,
+			isBreezeForm: Boolean(u.isBreezeForm),
+			frogVariant: u.frogVariant || 'temperate',
+			zombieNautilusForm: Boolean(u.zombieNautilusForm),
 			x: u.x, z: u.z, tx: target.x, tz: target.z,
 			theme, vfxStyle: this._skillVfxForUnit(u), role: u.role.key,
 		});
@@ -2659,7 +2917,10 @@ class CombatEngine {
 			this._pushEvent({ type: 'skillFx', fx: 'zombie', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#fb7185', theme: 'blood' });
 			this._dealDamage(u, target, dmg, false, false, allies, enemies, true);
 		} else if (u.champId === 'skeleton') {
-			if (u.skeletonBuffSec <= 0) u.ad *= 1.40;
+			if (u.skeletonBuffSec <= 0) {
+				u.skeletonAdBonus = u.ad * 0.40;
+				u.ad += u.skeletonAdBonus;
+			}
 			u.skeletonBuffSec = 5;
 			primaryDmg = u.ad;
 			this._pushEvent({ type: 'skillFx', fx: 'skeleton', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#f8fafc', theme: 'gold' });
@@ -2725,11 +2986,6 @@ class CombatEngine {
 			const hAmt = healR * u.ap * scale;
 			this._heal(u, hAmt);
 			this._pushEvent({ type: 'skillFx', fx: 'farmer', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#4ade80', theme: 'holy' });
-			const near2 = allies.filter((a) => a !== u && a.alive).sort((a, b) => distTiles(u.x, u.z, a.x, a.z) - distTiles(u.x, u.z, b.x, b.z)).slice(0, 2);
-			for (const a of near2) {
-				this._heal(a, hAmt * 0.25);
-				this._pushEvent({ type: 'allyBeam', x1: u.x, z1: u.z, x2: a.x, z2: a.z, color: '#4ade80' });
-			}
 			primaryDmg = dmgR * u.ap * scale;
 			this._dealDamage(u, target, primaryDmg, true, false, allies, enemies, true);
 		} else if (u.champId === 'tadpole') {
@@ -2744,7 +3000,10 @@ class CombatEngine {
 			this._pushEvent({ type: 'skillFx', fx: 'cow_prep', x1: u.x, z1: u.z, x2: u.x, z2: u.z, color: '#f8fafc', theme: 'milk' });
 		} else if (u.champId === 'chicken') {
 			const dur = u.star >= 4 ? 10 : u.star === 3 ? 8 : u.star === 2 ? 7 : 6;
-			if (u.chickenBuffSec <= 0) u.ad *= 1 + (u.star >= 3 ? 0.85 : 0.80) + (u.isAlphaWildlife ? 0.25 : 0);
+			if (u.chickenBuffSec <= 0) {
+				u.chickenAdBonus = u.ad * ((u.star >= 3 ? 0.85 : 0.80) + (u.isAlphaWildlife ? 0.25 : 0));
+				u.ad += u.chickenAdBonus;
+			}
 			const asPct = (u.star >= 4 ? 0.35 : u.star === 3 ? 0.25 : u.star === 2 ? 0.20 : 0.15) * (u.ap / 100) + (u.isAlphaWildlife ? 0.10 : 0);
 			for (const a of allies) {
 				if (a.alive && (a === u || distTiles(u.x, u.z, a.x, a.z) <= 1.75)) {
@@ -2825,8 +3084,12 @@ class CombatEngine {
 			primaryDmg = (u.ad * 3.0 + u.ap * apR) * scale;
 			this._dealDamage(u, low, primaryDmg, false, false, allies, enemies, true);
 		} else if (u.champId === 'vindicator') {
+			if (u.vindicatorEnrageSec <= 0) {
+				const addDur = Math.min(Math.max(0, 0.70 - u.durability), 0.15 * (u.ap / 100));
+				u.vindicatorDurBonus = addDur;
+				u.durability += addDur;
+			}
 			u.vindicatorEnrageSec = 5;
-			u.durability = Math.min(0.70, u.durability + 0.15 * (u.ap / 100));
 			this._pushEvent({ type: 'skillFx', fx: 'vindicator', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#fb7185', theme: 'blood' });
 		} else if (u.champId === 'witch') {
 			const shR = u.star >= 4 ? 1.80 : u.star === 3 ? 1.35 : u.star === 2 ? 1.00 : 0.80;
@@ -2851,6 +3114,12 @@ class CombatEngine {
 			primaryDmg = u.ad * adR * scale;
 			this._pushEvent({ type: 'skillFx', fx: 'drowned', x1: u.x, z1: u.z, x2: prey.x, z2: prey.z, color: '#38bdf8', theme: 'water' });
 			this._dealDamage(u, prey, primaryDmg, false, false, allies, enemies, true);
+			if (!prey.alive) {
+				const owner = u.isHome ? this.homePlayer : (this.isPve ? null : this.awayPlayer);
+				if (owner && Math.random() < Math.min(1, 0.30 * (u.ap / 100))) {
+					owner.gold += 1;
+				}
+			}
 		} else if (u.champId === 'stray') {
 			const adR = u.star >= 4 ? 4.50 : u.star === 3 ? 3.00 : u.star === 2 ? 1.95 : 1.35;
 			const apR = u.star >= 4 ? 0.60 : u.star === 3 ? 0.40 : u.star === 2 ? 0.30 : 0.20;
@@ -2881,13 +3150,26 @@ class CombatEngine {
 			this._pushEvent({ type: 'skillFx', fx: 'zombified_piglin', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#f5c451', theme: 'gold' });
 			this._dealDamage(u, target, dmg, false, false, allies, enemies, true);
 		} else if (u.champId === 'bat') {
-			const apR = u.star >= 3 ? 2.85 : u.star === 2 ? 1.85 : 1.25;
-			const dmg = apR * u.ap * scale;
-			primaryDmg = dmg;
+			const apR = u.star >= 3 ? 1.70 : u.star === 2 ? 1.05 : 0.70;
+			const baseDmg = apR * u.ap * scale;
+			primaryDmg = baseDmg * 3;
+			const baseAng = Math.atan2(target.z - u.z, target.x - u.x);
 			this._pushEvent({ type: 'skillFx', fx: 'bat', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#2dd4bf', theme: 'sonic' });
-			for (const e of enemies) {
-				if (e.alive && distTiles(target.x, target.z, e.x, e.z) <= 1.6) {
-					this._dealDamage(u, e, dmg, true, false, allies, enemies, true);
+			for (const off of [-0.32, 0, 0.32]) {
+				const nx = Math.cos(baseAng + off), nz = Math.sin(baseAng + off);
+				const hitLine = enemies
+					.filter((e) => {
+						if (!e.alive) return false;
+						const ex = e.x - u.x, ez = e.z - u.z;
+						const proj = ex * nx + ez * nz;
+						return proj >= -0.2 && proj <= 4.5 && Math.abs(ex * nz - ez * nx) <= 0.85;
+					})
+					.sort((a, b) => distTiles(u.x, u.z, a.x, a.z) - distTiles(u.x, u.z, b.x, b.z));
+				if (hitLine.length === 0 && off === 0 && target.alive) hitLine.push(target);
+				let waveDmg = baseDmg;
+				for (const e of hitLine) {
+					this._dealDamage(u, e, waveDmg, true, false, allies, enemies, true);
+					waveDmg *= 0.50;
 				}
 			}
 		} else if (u.champId === 'copper_golem') {
@@ -2906,7 +3188,6 @@ class CombatEngine {
 			}
 		} else if (u.champId === 'creeper_2') {
 			u.creeper2Empowered = 3;
-			u.hp = Math.min(u.maxHp, u.hp + (u.maxHp - u.hp) * 0.16);
 			this._pushEvent({ type: 'skillFx', fx: 'creeper_2', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#22c55e', theme: 'explosion' });
 		} else if (u.champId === 'wolf') {
 			const sR = u.star >= 4 ? 2.45 : u.star === 3 ? 2.15 : 2.00;
@@ -2931,13 +3212,17 @@ class CombatEngine {
 			u.rabbitAsPct = 0.80 * (u.ap / 100);
 			this._pushEvent({ type: 'skillFx', fx: 'rabbit', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#f97316', theme: 'gold' });
 		} else if (u.champId === 'armadillo') {
+			if (u.armadilloSec <= 0) {
+				const addDur = Math.min(Math.max(0, 0.80 - u.durability), u.isAlphaWildlife ? 0.35 : 0.20);
+				u.armadilloDurBonus = addDur;
+				u.durability += addDur;
+			}
 			u.armadilloSec = 4;
 			const healR = u.star >= 4 ? 3.75 : u.star === 3 ? 3.25 : u.star === 2 ? 3.00 : 2.75;
 			const burstR = (u.star >= 4 ? 6.75 : u.star === 3 ? 4.50 : u.star === 2 ? 3.00 : 2.00) * (u.isAlphaWildlife ? 1.35 : 1);
 			u.armadilloHealPerSec = (healR * u.ap * scale) / 4;
 			u.armadilloBurstDmg = burstR * u.ap * scale;
 			primaryDmg = u.armadilloBurstDmg;
-			u.durability = Math.min(0.80, u.durability + (u.isAlphaWildlife ? 0.35 : 0.20));
 			this._pushEvent({ type: 'skillFx', fx: 'armadillo', x1: u.x, z1: u.z, x2: u.x, z2: u.z, color: '#eab308', theme: 'sand' });
 		} else if (u.champId === 'tropical_fish') {
 			const lowAlly = allies.filter((a) => a.alive).sort((a, b) => a.hp - b.hp)[0] || u;
@@ -3053,7 +3338,10 @@ class CombatEngine {
 			}
 		} else if (u.champId === 'crab') {
 			const res = (u.star >= 3 ? 1.80 : u.star === 2 ? 1.30 : 1.00) * u.ap;
-			u.armor += res; u.mr += res;
+			if (u.crabBraceSec <= 0) {
+				u.crabResBonus = res;
+				u.armor += res; u.mr += res;
+			}
 			u.crabBraceSec = 2.5;
 			this._pushEvent({ type: 'skillFx', fx: 'crab', x1: u.x, z1: u.z, x2: u.x, z2: u.z, color: '#38bdf8', theme: 'water' });
 		} else if (u.champId === 'firefly') {
@@ -3069,8 +3357,12 @@ class CombatEngine {
 				const mDmg = (u.ad * (u.star >= 3 ? 7.25 : u.star === 2 ? 4.60 : 3.05) + u.ap * 0.30) * scale;
 				primaryDmg = mDmg;
 				this._pushEvent({ type: 'skillFx', fx: 'jellyfish_ad', x1: u.x, z1: u.z, x2: target.x, z2: target.z, color: '#67e8f9', theme: 'frost' });
-				this._dealDamage(u, target, mDmg, false, false, allies, enemies, true);
-				if (target.alive) target.chillSec = Math.max(target.chillSec, 3);
+				for (const e of enemies) {
+					if (e.alive && distTiles(target.x, target.z, e.x, e.z) <= 1.65) {
+						this._dealDamage(u, e, e === target ? mDmg : mDmg * 0.65, false, false, allies, enemies, true);
+						if (e.alive) e.chillSec = Math.max(e.chillSec, 3);
+					}
+				}
 			} else {
 				const mDmg = (u.star >= 3 ? 5.35 : u.star === 2 ? 3.40 : 2.25) * u.ap * scale;
 				const dotT = (u.star >= 3 ? 4.10 : u.star === 2 ? 2.65 : 1.75) * u.ap * scale;
@@ -3268,6 +3560,7 @@ class CombatEngine {
 				if (!cur || !cur.alive) cur = this._findBestTarget(u, enemies);
 				if (!cur) break;
 				this._pushEvent({ type: 'skillFx', fx: 'cave_spider', x1: prev.x, z1: prev.z, x2: cur.x, z2: cur.z, color: '#4ade80', theme: 'poison' });
+				cur.vulnSec = Math.max(cur.vulnSec, 3);
 				this._dealDamage(u, cur, hitDmg, true, false, allies, enemies, true);
 				prev = cur;
 				cur = enemies.find((e) => e.alive && e !== prev) || prev;
@@ -3669,11 +3962,20 @@ class CombatEngine {
 			}
 			if (u.castCount % 2 === 0) {
 				const snowDmg = 1.20 * u.ap * scale;
-				this._pushEvent({ type: 'ring', x: u.x, z: u.z, radius: 2.8, color: '#bae6fd', theme: 'frost' });
+				this._pushEvent({ type: 'ring', x: u.x, z: u.z, radius: 3.4, color: '#bae6fd', theme: 'frost' });
 				for (const e of enemies) {
-					if (e.alive && distTiles(u.x, u.z, e.x, e.z) <= 2.85) {
+					if (e.alive && !e.isCoral) {
 						e.chillSec = Math.max(e.chillSec, 3);
-						this._dealDamage(u, e, snowDmg, true, false, allies, enemies, true);
+						if (distTiles(u.x, u.z, e.x, e.z) <= 3.2) {
+							this._dealDamage(u, e, snowDmg, true, false, allies, enemies, true);
+						}
+					}
+				}
+				const teamHotPerSec = ((u.star >= 3 ? 2.50 : u.star === 2 ? 2.00 : 1.50) * u.ap * scale) / 3;
+				for (const a of allies) {
+					if (a.alive && !a.isCoral) {
+						a.meowHotSec = Math.max(a.meowHotSec, 3);
+						a.meowHotPerSec = Math.max(a.meowHotPerSec, teamHotPerSec);
 					}
 				}
 			}
@@ -4018,8 +4320,12 @@ class CombatEngine {
 				}
 			}
 			this._heal(u, u.maxHp * 0.20);
+			if (u.herobrineFrenzySec <= 0) {
+				const addOmni = Math.min(Math.max(0, 0.85 - u.omnivamp), 0.30);
+				u.herobrineOmniBonus = addOmni;
+				u.omnivamp += addOmni;
+			}
 			u.herobrineFrenzySec = Math.max(u.herobrineFrenzySec, 5);
-			u.omnivamp = Math.min(0.85, u.omnivamp + 0.30);
 		} else if (u.role.isTank) {
 			const sh = (180 + u.def.cost * 65) * (u.ap / 100) * starScale * scale;
 			this._grantSkillShield(u, sh);
@@ -4094,7 +4400,7 @@ class CombatEngine {
 		this._checkHorizonStuns(u, hSnap, allies, enemies);
 	}
 
-	_heal(u, amt) {
+	_heal(u, amt, skipFarmerShare = false) {
 		if (!u || !u.alive || amt <= 0) return;
 		const mult = 1 + 0.25 * u.countItem('crownguard');
 		const eff = amt * mult * (u.woundSec > 0 ? 0.67 : 1);
@@ -4103,6 +4409,17 @@ class CombatEngine {
 		u.healingDone += gained;
 		if (gained >= 15) {
 			this._pushEvent({ type: 'heal', unitId: u.id, x: u.x, z: u.z, amount: Math.round(gained) });
+		}
+		if (!skipFarmerShare && u.champId === 'farmer' && eff > 0) {
+			const team = u.isHome ? this.homeUnits : this.awayUnits;
+			const near2 = team
+				.filter((a) => a !== u && a.alive && !a.isCoral)
+				.sort((a, b) => distTiles(u.x, u.z, a.x, a.z) - distTiles(u.x, u.z, b.x, b.z))
+				.slice(0, 2);
+			for (const a of near2) {
+				this._heal(a, eff * 0.25, true);
+				if (eff * 0.25 >= 20) this._pushEvent({ type: 'allyBeam', x1: u.x, z1: u.z, x2: a.x, z2: a.z, color: '#4ade80' });
+			}
 		}
 	}
 
@@ -4160,6 +4477,7 @@ class CombatEngine {
 			}
 		}
 
+		if (target.vulnSec > 0) dmg *= 1.10;
 		if (!isTrue) {
 			if (target.champId === 'pig') {
 				const baseFlat = target.star >= 4 ? 40 : target.star === 3 ? 25 : target.star === 2 ? 15 : 12;
@@ -4169,6 +4487,10 @@ class CombatEngine {
 					target._lastPigFxSec = this.elapsedSec;
 					this._pushEvent({ type: 'skillFx', fx: 'pig', x1: target.x, z1: target.z, x2: target.x, z2: target.z, color: '#f9a8d4', theme: 'gold' });
 				}
+			}
+			if (target.champId === 'creeper_1') {
+				const flatRed = target.star >= 4 ? 32 : target.star === 3 ? 24 : target.star === 2 ? 18 : 15;
+				dmg = Math.max(1, dmg - flatRed);
 			}
 			let res = isMagic ? target.mr : target.armor;
 			if (target.turtleBuffSec > 0) res += target.isAlphaWildlife ? 65 : 50;
@@ -4230,6 +4552,8 @@ class CombatEngine {
 			this._pushEvent({
 				type: 'hit',
 				targetId: target.id,
+				champId: attacker?.champId || null,
+				targetChampId: target.champId,
 				x: target.x, z: target.z,
 				amount: Math.round(dmg),
 				isCrit: didCrit,
@@ -4541,9 +4865,30 @@ class CombatEngine {
 				}
 			}
 
-			// Abyss: +10 Mana when an enemy dies
+			// Abyss: +10 Mana when an enemy dies; Longn passive: enemy death +5 Mana, ally death +3 Mana
 			for (const a of oppTeam) {
-				if (a.alive && !a.isCoral && a.hasOrigin('ABYSS')) this._addMana(a, 10);
+				if (!a.alive || a.isCoral) continue;
+				if (a.hasOrigin('ABYSS')) this._addMana(a, 10);
+				if (a.champId === 'longn') this._addMana(a, 5);
+			}
+			for (const a of victimTeam) {
+				if (!a.alive || a.isCoral) continue;
+				if (a.champId === 'longn') this._addMana(a, 3);
+			}
+
+			// Glow Squid DoT spread on death: transfer remaining glow infection to nearest uninfected enemy
+			const glowDots = target.dotEffects.filter((d) => d.kind === 'glow' && d.remaining > 0);
+			if (glowDots.length > 0) {
+				const liveSame = victimTeam.filter((e) => e.alive && !e.isCoral && e !== target);
+				const uninfected = liveSame.filter((e) => !e.dotEffects.some((d) => d.kind === 'glow'));
+				const pool = uninfected.length > 0 ? uninfected : liveSame;
+				const nextHost = pool.sort((a, b) => distTiles(target.x, target.z, a.x, a.z) - distTiles(target.x, target.z, b.x, b.z))[0];
+				if (nextHost) {
+					for (const gd of glowDots) {
+						nextHost.dotEffects.push({ sourceId: gd.sourceId, dps: gd.dps, remaining: gd.remaining, kind: 'glow' });
+					}
+					this._pushEvent({ type: 'skillFx', fx: 'glow_squid', x1: target.x, z1: target.z, x2: nextHost.x, z2: nextHost.z, color: '#2dd4bf', theme: 'water' });
+				}
 			}
 
 			// Quickstriker takedown frenzy (3s double AS bonus)
@@ -4600,6 +4945,8 @@ class CombatEngine {
 		const out = { ...ev };
 		if (typeof out.x === 'number') out.x = Number((COLS - out.x).toFixed(2));
 		if (typeof out.z === 'number') out.z = Number((TOTAL_ROWS - out.z).toFixed(2));
+		if (typeof out.tx === 'number') out.tx = Number((COLS - out.tx).toFixed(2));
+		if (typeof out.tz === 'number') out.tz = Number((TOTAL_ROWS - out.tz).toFixed(2));
 		if (typeof out.x1 === 'number') out.x1 = Number((COLS - out.x1).toFixed(2));
 		if (typeof out.z1 === 'number') out.z1 = Number((TOTAL_ROWS - out.z1).toFixed(2));
 		if (typeof out.x2 === 'number') out.x2 = Number((COLS - out.x2).toFixed(2));
@@ -4648,10 +4995,33 @@ class CombatEngine {
 			mr: Math.round(u.mr),
 			range: u.range,
 			critChance: Math.round((u.critChance || 0.25) * 100),
+			critDamage: Math.round((u.critDamage || 1.40) * 100),
+			omnivamp: Math.round((u.omnivamp || 0) * 100),
+			damageAmp: Math.round((u.damageAmp || 0) * 100),
+			durability: Math.round((u.durability || 0) * 100),
+			manaRegen: Number((u.manaRegen || 0).toFixed(1)),
+			effectiveCost: u.effectiveCost || u.def.cost,
+			origins: u.origins,
+			traitClass: u.traitClass,
+			roleKey: u.role?.key || u.def.role,
+			isBreezeForm: Boolean(u.isBreezeForm),
+			frogVariant: u.frogVariant || 'temperate',
+			zombieNautilusForm: Boolean(u.zombieNautilusForm),
+			isSplitCopy: Boolean(u.isSplitCopy),
 			alive: u.alive,
 			stunned: u.stunSec > 0,
+			statusFlags: {
+				stun: u.stunSec > 0,
+				burn: u.burnSec > 0,
+				wound: u.woundSec > 0,
+				sunder: u.sunderSec > 0,
+				shred: u.shredSec > 0,
+				chill: u.chillSec > 0,
+				dazzle: u.dazzleSec > 0,
+			},
 			currentTargetId: u.currentTargetId || null,
 			facing: Number(uFacing.toFixed(2)),
+			isMoving: Boolean(u.isMoving && u.stunSec <= 0),
 			damageDealt: Math.round(u.damageDealt),
 			damageTaken: Math.round(u.damageTaken || 0),
 			healingDone: Math.round(u.healingDone || 0),

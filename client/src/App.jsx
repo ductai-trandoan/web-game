@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { COST_COLORS, getCanvasCoords, hitTestBoardOrBench } from './constants/hexGrid.js';
 import { createBoardRenderer } from './canvas/boardRenderer.js';
+import { createArena3DRenderer } from './three/arena3d.js';
+import { soundEngine } from './audio/soundEngine.js';
 import { TopBar } from './components/TopBar.jsx';
 import { TraitsPanel } from './components/TraitsPanel.jsx';
 import { BoardCanvas } from './components/BoardCanvas.jsx';
@@ -68,7 +70,10 @@ export function App() {
 	const toastTimerRef = useRef(null);
 	const unlockSeenRef = useRef(0);
 
-	const renderer = useMemo(() => createBoardRenderer(), []);
+	const renderer = useMemo(() => createArena3DRenderer(), []);
+	const fallbackRenderer = useMemo(() => createBoardRenderer(), []);
+	const prevLevelRef = useRef(0);
+	const prevStarSumRef = useRef(0);
 
 	const { byChamp, byOrigin, byClass, byItem, byAugment, combineMap } = useMemo(() => {
 		const c = {};
@@ -154,6 +159,7 @@ export function App() {
 				if (!cancelled) {
 					setManifest(man);
 					renderer.preloadManifest(man);
+					fallbackRenderer.preloadManifest(man);
 				}
 			}
 		}
@@ -161,7 +167,18 @@ export function App() {
 		return () => {
 			cancelled = true;
 		};
-	}, [renderer]);
+	}, [renderer, fallbackRenderer]);
+
+	// Unlock Web Audio on first user interaction
+	useEffect(() => {
+		const unlockAudio = () => soundEngine.unlock();
+		window.addEventListener('pointerdown', unlockAudio, { passive: true });
+		window.addEventListener('keydown', unlockAudio, { passive: true });
+		return () => {
+			window.removeEventListener('pointerdown', unlockAudio);
+			window.removeEventListener('keydown', unlockAudio);
+		};
+	}, []);
 
 	useEffect(() => {
 		let reconnectTimer = null;
@@ -182,10 +199,34 @@ export function App() {
 				if (msg.type === 'state') {
 					if (prevPhase !== 'COMBAT' && msg.phase === 'COMBAT') {
 						renderer.clearCombatAnims();
+						fallbackRenderer.clearCombatAnims();
+						soundEngine.playUi('combatStart');
 					}
 					prevPhase = msg.phase;
 					if (msg.combat?.events?.length) {
-						renderer.handleCombatEvents(msg.combat.events, performance.now());
+						const now = performance.now();
+						renderer.handleCombatEvents(msg.combat.events, now);
+						fallbackRenderer.handleCombatEvents(msg.combat.events, now);
+					}
+					// Detect level-up and star-up for crisp audio feedback
+					if (msg.self) {
+						const lv = msg.self.level || 0;
+						if (prevLevelRef.current > 0 && lv > prevLevelRef.current) {
+							soundEngine.playUi('levelup');
+						}
+						prevLevelRef.current = lv;
+
+						let starBonus = 0;
+						for (const row of msg.self.board || []) {
+							for (const u of row || []) if (u && (u.star || 1) >= 2) starBonus += u.star;
+						}
+						for (const u of msg.self.bench || []) {
+							if (u && (u.star || 1) >= 2) starBonus += u.star;
+						}
+						if (prevStarSumRef.current > 0 && starBonus > prevStarSumRef.current) {
+							soundEngine.playUi('starup');
+						}
+						prevStarSumRef.current = starBonus;
 					}
 					setState(msg);
 					const nextAnvilId = msg.self?.pendingAnvils?.[0]?.id || '';
@@ -227,6 +268,7 @@ export function App() {
 			showToast('Kéo tướng vào nút Bán / Shop, hoặc chọn tướng rồi bấm [E].');
 			return;
 		}
+		soundEngine.playUi('sell');
 		send({ type: 'sell_unit', loc });
 		setSelectedLoc(null);
 	}, [send, showToast]);
@@ -236,8 +278,13 @@ export function App() {
 			const tag = e.target?.tagName;
 			if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 			if (e.key === 'e' || e.key === 'E') sellSelectedUnit();
-			else if (e.key === 'd' || e.key === 'D') send({ type: 'reroll' });
-			else if (e.key === 'f' || e.key === 'F') send({ type: 'buy_xp' });
+			else if (e.key === 'd' || e.key === 'D') {
+				soundEngine.playUi('reroll');
+				send({ type: 'reroll' });
+			} else if (e.key === 'f' || e.key === 'F') {
+				soundEngine.playUi('buy');
+				send({ type: 'buy_xp' });
+			}
 		};
 		window.addEventListener('keydown', onKeyDown);
 		return () => window.removeEventListener('keydown', onKeyDown);
@@ -309,12 +356,16 @@ export function App() {
 			const cv = canvasRef.current;
 			const st = stateRef.current;
 			if (!cv || !st) return null;
+			const is3D = Boolean(renderer?.is3D && renderer.domElement);
 			if (st.phase === 'COMBAT' && st.combat) {
+				if (is3D) return renderer.findCombatUnitAtClient(st, clientX, clientY, true);
 				const { cx, cy } = getCanvasCoords(cv, clientX, clientY);
-				return renderer.findCombatUnitAt(st, cx, cy, true);
+				return fallbackRenderer.findCombatUnitAt(st, cx, cy, true);
 			}
 			if (st.self && st.self.scoutSeat === st.self.seatIndex) {
-				const hit = hitTestBoardOrBench(cv, clientX, clientY);
+				const hit = is3D
+					? renderer.hitTestBoardOrBenchClient(clientX, clientY)
+					: hitTestBoardOrBench(cv, clientX, clientY);
 				if (!hit) return null;
 				if (hit.area === 'board' && hit.row >= 0 && hit.row < 4) {
 					return st.self.board?.[hit.row]?.[hit.col] || st.viewArena?.board?.[hit.row]?.[hit.col] || null;
@@ -325,7 +376,7 @@ export function App() {
 			}
 			return null;
 		},
-		[renderer]
+		[renderer, fallbackRenderer]
 	);
 
 	// Global window listeners for Item & Shop pointer drags
@@ -362,10 +413,12 @@ export function App() {
 
 			const itemName = byItemRef.current[drag.itemId]?.displayName || 'trang bị';
 			if (drag.targetIdx >= 0 && drag.targetIdx !== drag.idx) {
+				soundEngine.playUi('combine');
 				send({ type: 'combine_items', idx1: drag.idx, idx2: drag.targetIdx });
 				setSelectedItemIdx(-1);
 				announceSr(`Đã ghép ${itemName}`);
 			} else if (drag.targetUnit) {
+				soundEngine.playUi('equip');
 				send({
 					type: 'equip_item',
 					itemIdx: drag.idx,
@@ -389,6 +442,7 @@ export function App() {
 				setTimeout(() => {
 					suppressNextShopClickRef.current = false;
 				}, 80);
+				soundEngine.playUi('buy');
 				send({ type: 'buy_shop', slot: drag.slot });
 				announceSr(`Đã mua ${byChampRef.current[drag.champId]?.displayName || 'tướng'}`);
 			}
@@ -602,12 +656,36 @@ export function App() {
 		}
 
 		if (state && targetKey) {
-			const pools = [];
-			if (state.self?.board) for (const row of state.self.board) pools.push(...row);
-			if (state.self?.bench) pools.push(...state.self.bench);
-			if (state.viewArena?.board) for (const row of state.viewArena.board) pools.push(...row);
-			const bu = pools.find((u) => u && (u.uid === targetKey || u.id === targetKey));
-			if (bu) return { ...bu, isPinned };
+			if (state.self?.board) {
+				for (let r = 0; r < state.self.board.length; r++) {
+					const row = state.self.board[r] || [];
+					for (let c = 0; c < row.length; c++) {
+						const u = row[c];
+						if (u && (u.uid === targetKey || u.id === targetKey)) {
+							return { ...u, boardRow: r, boardCol: c, area: 'board', isPinned };
+						}
+					}
+				}
+			}
+			if (state.self?.bench) {
+				for (let s = 0; s < state.self.bench.length; s++) {
+					const u = state.self.bench[s];
+					if (u && (u.uid === targetKey || u.id === targetKey)) {
+						return { ...u, area: 'bench', slot: s, isPinned };
+					}
+				}
+			}
+			if (state.viewArena?.board) {
+				for (let r = 0; r < state.viewArena.board.length; r++) {
+					const row = state.viewArena.board[r] || [];
+					for (let c = 0; c < row.length; c++) {
+						const u = row[c];
+						if (u && (u.uid === targetKey || u.id === targetKey)) {
+							return { ...u, boardRow: r, boardCol: c, area: 'board', isPinned };
+						}
+					}
+				}
+			}
 		}
 
 		return target.fallback ? { ...target.fallback, isPinned } : null;
@@ -745,6 +823,7 @@ export function App() {
 					<BoardCanvas
 						canvasRef={canvasRef}
 						renderer={renderer}
+						fallbackRenderer={fallbackRenderer}
 						state={state}
 						byChamp={byChamp}
 						byItem={byItem}
@@ -923,11 +1002,20 @@ export function App() {
 						overSellZone={overSellZone}
 						sellBtnRef={sellBtnRef}
 						shopGridRef={shopGridRef}
-						onBuyXp={() => send({ type: 'buy_xp' })}
-						onReroll={() => send({ type: 'reroll' })}
+						onBuyXp={() => {
+							soundEngine.playUi('buy');
+							send({ type: 'buy_xp' });
+						}}
+						onReroll={() => {
+							soundEngine.playUi('reroll');
+							send({ type: 'reroll' });
+						}}
 						onToggleLock={() => send({ type: 'toggle_lock' })}
 						onSellSelected={sellSelectedUnit}
-						onBuyShop={(slot) => send({ type: 'buy_shop', slot })}
+						onBuyShop={(slot) => {
+							soundEngine.playUi('buy');
+							send({ type: 'buy_shop', slot });
+						}}
 						onInspectShopDef={handleInspectShopDef}
 						onHoverItem={handleHoverItem}
 						onItemPointerDown={handleItemPointerDown}

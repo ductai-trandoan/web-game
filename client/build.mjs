@@ -32,6 +32,9 @@ const indexHtml = `<!DOCTYPE html>
 \t<meta charset="UTF-8" />
 \t<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 	<title>Teamfight Craftic — Đấu Trường Hextech</title>
+	<meta name="description" content="Multiplayer tactical auto-battler with Minecraft mobs, traits, items, augments, and real-time WebSocket combat." />
+	<meta property="og:title" content="Teamfight Craftic" />
+	<meta property="og:description" content="Multiplayer tactical auto-battler with Minecraft mobs, traits, items, augments, and real-time WebSocket combat." />
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" />

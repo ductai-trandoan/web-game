@@ -3942,11 +3942,11 @@
       "maxMana": 85,
       "range": 5,
       "skillName": "Mưa Tên Xuyên Phá",
-      "skillDesc": "[Nội tại: Địch chết +5 NL, đồng minh chết +3 NL] Bắn NaN tên xuyên/s (19 NL/tên) đến hết NL; mỗi mũi gây 41 ST vật lí (85% AD + 10% AP, ×85% cost 2; -35%/mục tiêu sau). [GWTB: +12% Hút máu cả đội]",
+      "skillDesc": "[Nội tại: Địch chết +5 NL, đồng minh chết +3 NL] Bắn 3.3 tên xuyên/s (19 NL/tên) đến hết NL; mỗi mũi gây 41 ST vật lí (85% AD + 10% AP, ×85% cost 2; -35%/mục tiêu sau). [GWTB: +12% Hút máu cả đội]",
       "skillDescByStar": {
-        "1": "[Nội tại: Địch chết +5 NL, đồng minh chết +3 NL] Bắn NaN tên xuyên/s (19 NL/tên) đến hết NL; mỗi mũi gây 41 ST vật lí (85% AD + 10% AP, ×85% cost 2; -35%/mục tiêu sau). [GWTB: +12% Hút máu cả đội]",
-        "2": "[Nội tại: Địch chết +5 NL, đồng minh chết +3 NL] Bắn NaN tên xuyên/s (19 NL/tên) đến hết NL; mỗi mũi gây 87 ST vật lí (130% AD + 15% AP, ×85% cost 2; -35%/mục tiêu sau). [GWTB: +12% Hút máu cả đội]",
-        "3": "[Nội tại: Địch chết +5 NL, đồng minh chết +3 NL] Bắn NaN tên xuyên/s (19 NL/tên) đến hết NL; mỗi mũi gây 189 ST vật lí (200% AD + 20% AP, ×85% cost 2; -35%/mục tiêu sau). [GWTB: +12% Hút máu cả đội]"
+        "1": "[Nội tại: Địch chết +5 NL, đồng minh chết +3 NL] Bắn 3.3 tên xuyên/s (19 NL/tên) đến hết NL; mỗi mũi gây 41 ST vật lí (85% AD + 10% AP, ×85% cost 2; -35%/mục tiêu sau). [GWTB: +12% Hút máu cả đội]",
+        "2": "[Nội tại: Địch chết +5 NL, đồng minh chết +3 NL] Bắn 3.3 tên xuyên/s (19 NL/tên) đến hết NL; mỗi mũi gây 87 ST vật lí (130% AD + 15% AP, ×85% cost 2; -35%/mục tiêu sau). [GWTB: +12% Hút máu cả đội]",
+        "3": "[Nội tại: Địch chết +5 NL, đồng minh chết +3 NL] Bắn 3.3 tên xuyên/s (19 NL/tên) đến hết NL; mỗi mũi gây 189 ST vật lí (200% AD + 20% AP, ×85% cost 2; -35%/mục tiêu sau). [GWTB: +12% Hút máu cả đội]"
       }
     },
     {

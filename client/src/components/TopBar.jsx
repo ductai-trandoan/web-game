@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
 	BoltIcon,
 	CheckIcon,
@@ -10,7 +10,10 @@ import {
 	HeartIcon,
 	HomeIcon,
 	SwordsIcon,
+	VolumeIcon,
 } from './Icons.jsx';
+import { calcStreakGold } from '../utils/unitStats.js';
+import { soundEngine } from '../audio/soundEngine.js';
 
 const PHASE_NAMES = {
 	LOBBY: 'Phòng Chờ',
@@ -21,6 +24,8 @@ const PHASE_NAMES = {
 };
 
 export function TopBar({ state, onOpenLobby, onSkip, onHome, onLeave }) {
+	const [muted, setMuted] = useState(soundEngine.muted);
+	const [volume, setVolume] = useState(soundEngine.volume);
 	const phase = state?.phase || 'LOBBY';
 	const inMatch = phase !== 'LOBBY' && Boolean(state?.self);
 	const scouting = inMatch && state.self.scoutSeat !== state.self.seatIndex;
@@ -49,7 +54,7 @@ export function TopBar({ state, onOpenLobby, onSkip, onHome, onLeave }) {
 	const winS = state?.self?.winStreak || 0;
 	const lossS = state?.self?.lossStreak || 0;
 	const streakN = Math.max(winS, lossS);
-	const streakGold = streakN >= 6 ? 3 : streakN >= 4 ? 2 : streakN >= 2 ? 1 : 0;
+	const streakGold = calcStreakGold(streakN);
 
 	return (
 		<header className="topbar">
@@ -111,6 +116,42 @@ export function TopBar({ state, onOpenLobby, onSkip, onHome, onLeave }) {
 				) : null}
 			</div>
 			<div className="topbar-right">
+				<div className="audio-ctrl" title="Âm thanh hiệu ứng (SFX)">
+					<button
+						type="button"
+						className={`btn btn-secondary audio-mute-btn${muted ? ' is-muted' : ''}`}
+						aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+						aria-pressed={muted}
+						onClick={() => {
+							const next = !muted;
+							setMuted(next);
+							soundEngine.setMuted(next);
+							if (!next) {
+								soundEngine.unlock();
+								soundEngine.playUi('pickup');
+							}
+						}}
+					>
+						<VolumeIcon muted={muted} size={14} />
+					</button>
+					<input
+						type="range"
+						className="audio-vol-slider"
+						min={0}
+						max={100}
+						value={muted ? 0 : Math.round(volume * 100)}
+						aria-label="Âm lượng hiệu ứng"
+						onChange={(e) => {
+							const v = Number(e.target.value) / 100;
+							setVolume(v);
+							if (v > 0 && muted) {
+								setMuted(false);
+								soundEngine.setMuted(false);
+							}
+							soundEngine.setVolume(v);
+						}}
+					/>
+				</div>
 				<button id="btnLobby" className="btn btn-secondary" type="button" onClick={onOpenLobby}>
 					Phòng Chờ
 				</button>

@@ -8,6 +8,7 @@ import {
 	hitTestDropTile,
 	sameLoc,
 } from '../constants/hexGrid.js';
+import { soundEngine } from '../audio/soundEngine.js';
 
 function isPointInsideRect(clientX, clientY, rect) {
 	return (
@@ -34,6 +35,7 @@ function getOwnedUnitAtLoc(state, hit) {
 export function BoardCanvas({
 	canvasRef,
 	renderer,
+	fallbackRenderer,
 	state,
 	byChamp,
 	byItem,
@@ -54,7 +56,15 @@ export function BoardCanvas({
 	announceSr,
 }) {
 	const [isDraggingUnit, setIsDraggingUnit] = useState(false);
+	const [use2DFallback, setUse2DFallback] = useState(false);
+	const [camPreset, setCamPreset] = useState('tactical');
+
+	const glMountRef = useRef(null);
+	const hudCanvasRef = useRef(null);
+	const fallbackCanvasRef = useRef(null);
+
 	const unitDragRef = useRef(null);
+	const orbitDragRef = useRef(null);
 	const tapCandidateRef = useRef(null);
 	const hoveredCarouselIdxRef = useRef(null);
 
@@ -66,19 +76,70 @@ export function BoardCanvas({
 		manifest,
 		selectedLoc,
 		selectedItemIdx,
+		use2DFallback,
 	};
 
+	const is3DActive = Boolean(renderer?.is3D && !use2DFallback);
+
+	// Mount & run 3D renderer (or 2D fallback)
 	useEffect(() => {
-		let rafId = 0;
-		const tick = (now) => {
-			const cv = canvasRef.current;
-			if (cv) {
-				const ctx = cv.getContext('2d');
+		let cancelled = false;
+		let handle = 0;
+
+		if (renderer?.is3D && !use2DFallback) {
+			const glEl = glMountRef.current;
+			const hudEl = hudCanvasRef.current;
+			if (!glEl || !hudEl) return;
+			const ok = renderer.attach(glEl, hudEl);
+			if (!ok) {
+				setUse2DFallback(true);
+				return;
+			}
+
+			const onResize = () => renderer.resize();
+			window.addEventListener('resize', onResize);
+			const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+			if (ro) ro.observe(glEl);
+
+			const tick = (now) => {
+				if (cancelled) return;
 				const cur = latestRef.current;
 				if (cur.state?.phase !== 'CAROUSEL') {
 					hoveredCarouselIdxRef.current = null;
 				}
-				renderer.renderFrame(ctx, cv, now, {
+				renderer.renderFrame(now || performance.now(), {
+					state: cur.state,
+					byChamp: cur.byChamp,
+					byItem: cur.byItem,
+					manifest: cur.manifest,
+					selectedLoc: cur.selectedLoc,
+					unitDrag: unitDragRef.current,
+					itemDrag: itemDragRef.current,
+					hoveredCarouselIdx: hoveredCarouselIdxRef.current,
+				});
+				handle = renderer.afterDraw(tick);
+			};
+			handle = requestAnimationFrame(tick);
+
+			return () => {
+				cancelled = true;
+				if (handle > 0) cancelAnimationFrame(handle);
+				window.removeEventListener('resize', onResize);
+				if (ro) ro.disconnect();
+				renderer.dispose();
+			};
+		}
+
+		// Graceful 2D fallback loop
+		const active2D = fallbackRenderer || renderer;
+		const tick2D = (now) => {
+			if (cancelled) return;
+			const cv = fallbackCanvasRef.current;
+			if (cv && active2D && !active2D.is3D) {
+				const ctx = cv.getContext('2d');
+				const cur = latestRef.current;
+				if (cur.state?.phase !== 'CAROUSEL') hoveredCarouselIdxRef.current = null;
+				active2D.renderFrame(ctx, cv, now, {
 					state: cur.state,
 					byChamp: cur.byChamp,
 					byItem: cur.byItem,
@@ -89,11 +150,14 @@ export function BoardCanvas({
 					hoveredCarouselIdx: hoveredCarouselIdxRef.current,
 				});
 			}
-			rafId = requestAnimationFrame(tick);
+			handle = requestAnimationFrame(tick2D);
 		};
-		rafId = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(rafId);
-	}, [canvasRef, renderer, itemDragRef]);
+		handle = requestAnimationFrame(tick2D);
+		return () => {
+			cancelled = true;
+			cancelAnimationFrame(handle);
+		};
+	}, [renderer, fallbackRenderer, use2DFallback, itemDragRef]);
 
 	function checkOverSellZone(clientX, clientY) {
 		for (const ref of sellZoneRefs) {
@@ -105,15 +169,53 @@ export function BoardCanvas({
 		return false;
 	}
 
+	function hitBoardOrBench(clientX, clientY) {
+		if (is3DActive) {
+			return renderer.hitTestBoardOrBenchClient(clientX, clientY);
+		}
+		const cv = fallbackCanvasRef.current;
+		return cv ? hitTestBoardOrBench(cv, clientX, clientY) : null;
+	}
+
+	function hitDrop(clientX, clientY) {
+		if (is3DActive) {
+			return renderer.hitTestDropClient(clientX, clientY);
+		}
+		const cv = fallbackCanvasRef.current;
+		if (!cv) return null;
+		const { cx, cy } = getCanvasCoords(cv, clientX, clientY);
+		return hitTestDropTile(cx, cy);
+	}
+
+	function hitCombatUnit(st, clientX, clientY, ownOnly = false) {
+		if (is3DActive) {
+			return renderer.findCombatUnitAtClient(st, clientX, clientY, ownOnly);
+		}
+		const cv = fallbackCanvasRef.current;
+		const active2D = fallbackRenderer || renderer;
+		if (!cv || !active2D || active2D.is3D) return null;
+		const { cx, cy } = getCanvasCoords(cv, clientX, clientY);
+		return active2D.findCombatUnitAt(st, cx, cy, ownOnly);
+	}
+
+	function hitCarousel(st, clientX, clientY) {
+		if (is3DActive) {
+			return renderer.hitTestCarouselClient(st, clientX, clientY);
+		}
+		const cv = fallbackCanvasRef.current;
+		const active2D = fallbackRenderer || renderer;
+		if (!cv || !active2D || active2D.is3D) return null;
+		const { cx, cy } = getCanvasCoords(cv, clientX, clientY);
+		return active2D.hitTestCarouselEntry(st, cx, cy);
+	}
+
 	function handleTapAt(clientX, clientY) {
-		const cv = canvasRef.current;
 		const cur = latestRef.current;
 		const st = cur.state;
-		if (!cv || !st) return;
+		if (!st) return;
 
-		const { cx, cy } = getCanvasCoords(cv, clientX, clientY);
 		if (st.phase === 'CAROUSEL' && st.carousel) {
-			const hitEntry = renderer.hitTestCarouselEntry(st, cx, cy);
+			const hitEntry = hitCarousel(st, clientX, clientY);
 			if (!hitEntry) {
 				onInspectUnit(null);
 				return;
@@ -137,11 +239,13 @@ export function BoardCanvas({
 				showToast(`Chưa tới lượt mở khóa — chờ ${(st.carousel.myWaitSec ?? 0).toFixed(1)}s!`);
 				return;
 			}
+			soundEngine.playUi('carousel');
 			send({ type: 'pick_carousel', index: hitEntry.index });
 			return;
 		}
+
 		if (st.phase === 'COMBAT' && st.combat) {
-			const u = renderer.findCombatUnitAt(st, cx, cy, false);
+			const u = hitCombatUnit(st, clientX, clientY, false);
 			if (u) {
 				onInspectUnit({ ...u, isCombat: true });
 			} else {
@@ -152,7 +256,7 @@ export function BoardCanvas({
 
 		if (!st.self || st.self.eliminated) return;
 		if (st.self.scoutSeat !== st.self.seatIndex) {
-			const hit = hitTestBoardOrBench(cv, clientX, clientY);
+			const hit = hitBoardOrBench(clientX, clientY);
 			const scoutUnit = hit?.area === 'board' ? st.viewArena?.board?.[hit.row]?.[hit.col] : null;
 			if (scoutUnit) onInspectUnit(scoutUnit);
 			else {
@@ -161,7 +265,8 @@ export function BoardCanvas({
 			}
 			return;
 		}
-		const hit = hitTestBoardOrBench(cv, clientX, clientY);
+
+		const hit = hitBoardOrBench(clientX, clientY);
 		if (!hit) {
 			setSelectedLoc(null);
 			onInspectUnit(null);
@@ -186,6 +291,7 @@ export function BoardCanvas({
 		}
 
 		if (cur.selectedItemIdx >= 0 && clickedUnit) {
+			soundEngine.playUi('equip');
 			send({ type: 'equip_item', itemIdx: cur.selectedItemIdx, unitId: clickedUnit.uid });
 			setSelectedItemIdx(-1);
 			return;
@@ -199,6 +305,7 @@ export function BoardCanvas({
 
 		if (!cur.selectedLoc) {
 			if (clickedUnit) {
+				soundEngine.playUi('pickup');
 				setSelectedLoc({ area: hit.area, row: hit.row, col: hit.col, slot: hit.slot, uid: clickedUnit.uid });
 			}
 			return;
@@ -214,6 +321,7 @@ export function BoardCanvas({
 			return;
 		}
 
+		soundEngine.playUi('drop');
 		send({
 			type: 'move_unit',
 			from: {
@@ -234,25 +342,26 @@ export function BoardCanvas({
 		setIsDraggingUnit(false);
 		onOverSellChange(false);
 
-		const cv = canvasRef.current;
-		if (cv && e) {
+		const el = canvasRef.current;
+		if (el && e) {
 			try {
-				if (cv.hasPointerCapture(e.pointerId)) cv.releasePointerCapture(e.pointerId);
+				if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
 			} catch (_) {}
 		}
 		if (isCancel) return;
 
 		if (drag.active && e) {
-			const cv2 = canvasRef.current;
 			const finalOverSell = checkOverSellZone(e.clientX, e.clientY) || drag.overSell;
-			const finalDrop = cv2 ? hitTestDropTile(...Object.values(getCanvasCoords(cv2, e.clientX, e.clientY))) : drag.hoverLoc;
+			const finalDrop = hitDrop(e.clientX, e.clientY) || drag.hoverLoc;
 			const champName = latestRef.current.byChamp[drag.unit?.champId]?.displayName || 'tướng';
 			if (finalOverSell) {
+				soundEngine.playUi('sell');
 				send({ type: 'sell_unit', loc: drag.fromLoc });
 				setSelectedLoc(null);
 				onInspectUnit(null);
 				announceSr(`Đã bán ${champName}`);
 			} else if (finalDrop && !sameLoc(drag.fromLoc, finalDrop)) {
+				soundEngine.playUi('drop');
 				send({ type: 'move_unit', from: drag.fromLoc, to: finalDrop });
 				setSelectedLoc(null);
 				announceSr(`Đã di chuyển ${champName}`);
@@ -264,19 +373,36 @@ export function BoardCanvas({
 
 	useEffect(() => {
 		const onDocPointerMove = (e) => {
+			if (orbitDragRef.current && e.pointerId === orbitDragRef.current.pointerId) {
+				const dx = e.clientX - orbitDragRef.current.lastX;
+				const dy = e.clientY - orbitDragRef.current.lastY;
+				orbitDragRef.current.lastX = e.clientX;
+				orbitDragRef.current.lastY = e.clientY;
+				if (renderer?.is3D && !latestRef.current.use2DFallback) {
+					renderer.orbitCamera(dx, dy);
+				}
+				return;
+			}
+
 			const drag = unitDragRef.current;
-			const cv = canvasRef.current;
-			if (!drag || !cv || e.pointerId !== drag.pointerId) return;
-			const { cx, cy } = getCanvasCoords(cv, e.clientX, e.clientY);
-			drag.cx = cx;
-			drag.cy = cy;
+			if (!drag || e.pointerId !== drag.pointerId) return;
+
+			if (!latestRef.current.use2DFallback && renderer?.is3D) {
+				drag.worldPos = renderer.projectDragClient(e.clientX, e.clientY);
+			} else if (fallbackCanvasRef.current) {
+				const { cx, cy } = getCanvasCoords(fallbackCanvasRef.current, e.clientX, e.clientY);
+				drag.cx = cx;
+				drag.cy = cy;
+			}
+
 			if (!drag.active && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 7) {
 				drag.active = true;
 				setIsDraggingUnit(true);
+				soundEngine.playUi('pickup');
 				onInspectUnit(drag.unit);
 			}
 			if (drag.active) {
-				drag.hoverLoc = hitTestDropTile(cx, cy);
+				drag.hoverLoc = hitDrop(e.clientX, e.clientY);
 				const overSell = checkOverSellZone(e.clientX, e.clientY);
 				if (overSell !== drag.overSell) {
 					drag.overSell = overSell;
@@ -286,12 +412,17 @@ export function BoardCanvas({
 		};
 
 		const onDocPointerUp = (e) => {
+			if (orbitDragRef.current && e.pointerId === orbitDragRef.current.pointerId) {
+				orbitDragRef.current = null;
+				return;
+			}
 			if (unitDragRef.current && e.pointerId === unitDragRef.current.pointerId) {
 				finishUnitDrag(e, false);
 			}
 		};
 
 		const onDocPointerCancel = (e) => {
+			if (orbitDragRef.current?.pointerId === e.pointerId) orbitDragRef.current = null;
 			if (tapCandidateRef.current?.pointerId === e.pointerId) tapCandidateRef.current = null;
 			if (unitDragRef.current && e.pointerId === unitDragRef.current.pointerId) {
 				finishUnitDrag(e, true);
@@ -314,18 +445,21 @@ export function BoardCanvas({
 			document.removeEventListener('pointercancel', onDocPointerCancel);
 			window.removeEventListener('keydown', onKey);
 		};
-	}, []);
+	}, [renderer]);
 
 	function handlePointerDown(e) {
+		soundEngine.unlock();
+		// Right-click or middle-click drags orbit the 3D camera
+		if ((e.button === 2 || e.button === 1) && is3DActive) {
+			orbitDragRef.current = { pointerId: e.pointerId, lastX: e.clientX, lastY: e.clientY };
+			return;
+		}
 		if (e.button !== 0 || unitDragRef.current || itemDragRef.current) return;
-		const cv = canvasRef.current;
 		const st = latestRef.current.state;
-		if (!cv) return;
 
-		const { cx, cy } = getCanvasCoords(cv, e.clientX, e.clientY);
 		const isOwnView = Boolean(st && st.self && st.self.scoutSeat === st.self.seatIndex);
 		const canManageBench = Boolean(isOwnView && (st.phase === 'PLANNING' || st.phase === 'COMBAT'));
-		const hit = canManageBench ? hitTestBoardOrBench(cv, e.clientX, e.clientY) : null;
+		const hit = canManageBench ? hitBoardOrBench(e.clientX, e.clientY) : null;
 		const hitUnit = getOwnedUnitAtLoc(st, hit);
 
 		if (canManageBench && hit && hitUnit && (st.phase === 'PLANNING' || hit.area === 'bench')) {
@@ -333,12 +467,19 @@ export function BoardCanvas({
 				hit.area === 'board'
 					? { area: 'board', row: hit.row, col: hit.col }
 					: { area: 'bench', slot: hit.slot };
+			const worldPos = is3DActive ? renderer.projectDragClient(e.clientX, e.clientY) : null;
+			const coords2d =
+				!is3DActive && fallbackCanvasRef.current
+					? getCanvasCoords(fallbackCanvasRef.current, e.clientX, e.clientY)
+					: { cx: 0, cy: 0 };
+
 			unitDragRef.current = {
 				pointerId: e.pointerId,
 				startX: e.clientX,
 				startY: e.clientY,
-				cx,
-				cy,
+				cx: coords2d.cx,
+				cy: coords2d.cy,
+				worldPos,
 				fromLoc,
 				unit: hitUnit,
 				active: false,
@@ -351,18 +492,14 @@ export function BoardCanvas({
 	}
 
 	function handlePointerMove(e) {
-		const cv = canvasRef.current;
-		if (!cv) return;
-		const drag = unitDragRef.current;
-		if (drag) return;
+		if (unitDragRef.current || orbitDragRef.current) return;
 
 		if (!itemDragRef.current && e.pointerType === 'mouse') {
 			const st = latestRef.current.state;
 			if (!st) return;
-			const { cx, cy } = getCanvasCoords(cv, e.clientX, e.clientY);
 			let found = null;
 			if (st.phase === 'CAROUSEL' && st.carousel) {
-				const hitEntry = renderer.hitTestCarouselEntry(st, cx, cy);
+				const hitEntry = hitCarousel(st, e.clientX, e.clientY);
 				hoveredCarouselIdxRef.current = hitEntry ? hitEntry.index : null;
 				if (hitEntry) {
 					found = {
@@ -374,11 +511,13 @@ export function BoardCanvas({
 					};
 				}
 			} else if (st.phase === 'COMBAT' && st.combat) {
-				const u = renderer.findCombatUnitAt(st, cx, cy, false);
+				const u = hitCombatUnit(st, e.clientX, e.clientY, false);
 				if (u) found = { ...u, isCombat: true };
 			} else {
-				const hit = hitTestBoardOrBench(cv, e.clientX, e.clientY);
+				const hit = hitBoardOrBench(e.clientX, e.clientY);
 				if (hit?.area === 'board' && hit.row >= 0 && hit.row < 4) {
+					found = st.viewArena?.board?.[hit.row]?.[hit.col] || null;
+				} else if (hit?.area === 'board' && hit.row >= 4 && hit.row < 8) {
 					found = st.viewArena?.board?.[hit.row]?.[hit.col] || null;
 				} else if (hit?.area === 'bench' && st.self && st.self.scoutSeat === st.self.seatIndex) {
 					found = st.self.bench?.[hit.slot] || null;
@@ -396,7 +535,7 @@ export function BoardCanvas({
 	}
 
 	function handlePointerUp(e) {
-		if (unitDragRef.current) return;
+		if (unitDragRef.current || orbitDragRef.current) return;
 		const tc = tapCandidateRef.current;
 		if (tc && e.pointerId === tc.pointerId) {
 			tapCandidateRef.current = null;
@@ -404,6 +543,16 @@ export function BoardCanvas({
 				handleTapAt(e.clientX, e.clientY);
 			}
 		}
+	}
+
+	function handleWheel(e) {
+		if (!is3DActive) return;
+		renderer.zoomCamera(e.deltaY);
+	}
+
+	function applyCamPreset(preset) {
+		setCamPreset(preset);
+		if (is3DActive) renderer.setCameraPreset(preset);
 	}
 
 	return (
@@ -418,17 +567,58 @@ export function BoardCanvas({
 					</span>
 				</div>
 			) : null}
-			<canvas
-				id="boardCanvas"
-				ref={canvasRef}
-				width={CANVAS_W}
-				height={CANVAS_H}
-				className={isDraggingUnit ? 'dragging-unit' : ''}
-				onPointerDown={handlePointerDown}
-				onPointerMove={handlePointerMove}
-				onPointerUp={handlePointerUp}
-				onPointerLeave={handlePointerLeave}
-			/>
+
+			{is3DActive ? (
+				<div className="cam-toolbar" role="toolbar" aria-label="Góc nhìn 3D">
+					{[
+						{ id: 'tactical', label: '3D Chiến thuật' },
+						{ id: 'closeup', label: 'Cận cảnh' },
+						{ id: 'topdown', label: 'Trên cao' },
+					].map((p) => (
+						<button
+							key={p.id}
+							type="button"
+							className={`cam-btn${camPreset === p.id ? ' active' : ''}`}
+							onClick={() => applyCamPreset(p.id)}
+							title="Chuột phải để xoay góc nhìn · Cuộn chuột để thu phóng"
+						>
+							{p.label}
+						</button>
+					))}
+				</div>
+			) : null}
+
+			{is3DActive ? (
+				<div
+					id="boardCanvas"
+					ref={canvasRef}
+					className={`arena-stage-3d${isDraggingUnit ? ' dragging-unit' : ''}`}
+					onPointerDown={handlePointerDown}
+					onPointerMove={handlePointerMove}
+					onPointerUp={handlePointerUp}
+					onPointerLeave={handlePointerLeave}
+					onWheel={handleWheel}
+					onContextMenu={(e) => e.preventDefault()}
+				>
+					<div ref={glMountRef} className="arena-gl-layer" />
+					<canvas ref={hudCanvasRef} className="arena-hud-layer" />
+				</div>
+			) : (
+				<canvas
+					id="boardCanvas"
+					ref={(el) => {
+						fallbackCanvasRef.current = el;
+						if (canvasRef) canvasRef.current = el;
+					}}
+					width={CANVAS_W}
+					height={CANVAS_H}
+					className={isDraggingUnit ? 'dragging-unit' : ''}
+					onPointerDown={handlePointerDown}
+					onPointerMove={handlePointerMove}
+					onPointerUp={handlePointerUp}
+					onPointerLeave={handlePointerLeave}
+				/>
+			)}
 		</div>
 	);
 }

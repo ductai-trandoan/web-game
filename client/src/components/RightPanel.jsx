@@ -17,6 +17,7 @@ import {
 	TargetIcon,
 } from './Icons.jsx';
 import { getRoleMeta } from '../constants/roles.js';
+import { computeAccurateUnitStats, getEffectiveChampDef } from '../utils/unitStats.js';
 
 const ALPHA_SKILL_BONUS = {
 	cow: 'Hồi máu kỹ năng +25%.',
@@ -133,6 +134,8 @@ export function RightPanel({
 	const standings = state?.standings || [];
 	const combat = state?.combat;
 	const [inspectedAug, setInspectedAug] = useState(null);
+	const [meterMetric, setMeterMetric] = useState('damageDealt'); // damageDealt | damageTaken | healingDone
+	const [meterSide, setMeterSide] = useState('home'); // home | away
 
 	const AUG_TIER_LABELS = {
 		SILVER: 'Bạc',
@@ -357,65 +360,49 @@ export function RightPanel({
 		}
 
 		if (hoveredUnit && byChamp[hoveredUnit.champId]) {
-			const def = byChamp[hoveredUnit.champId];
-			const origs = def.origins.map((o) => byOrigin[o]?.displayName || o).join(', ');
-			const cls = byClass[def.traitClass]?.displayName || def.traitClass;
-			const roleMeta = getRoleMeta(byRole, def.role);
+			const baseDef = byChamp[hoveredUnit.champId];
+			const acc = computeAccurateUnitStats(hoveredUnit, baseDef, byItem, byRole);
+			const origs = (acc.origins || baseDef.origins).map((o) => byOrigin[o]?.displayName || o).join(', ');
+			const cls = byClass[acc.traitClass]?.displayName || acc.traitClass;
+			const roleMeta = getRoleMeta(byRole, acc.roleKey);
 			const src = manifest.mobs?.[hoveredUnit.champId];
 			const items = hoveredUnit.itemIds || [];
 			const star = hoveredUnit.star || 1;
-			const rawSkillText = def.skillDescByStar?.[String(star)] || def.skillDesc || '';
+			const rawSkillText = baseDef.skillDescByStar?.[String(star)] || baseDef.skillDesc || '';
 			const skillText = formatDynamicSkillDesc(hoveredUnit, rawSkillText);
 			const stackSummary = formatKillStackInfo(hoveredUnit);
 
-			const hpScale = star === 1 ? 1 : star === 2 ? 1.8 : 3.24;
-			const adScale = star === 1 ? 1 : star === 2 ? 1.5 : 2.25;
-			let calcHp = Math.round((def.hp || 0) * hpScale);
-			let calcAdPct = 0;
-			let calcApPct = 0;
-			let calcAsPct = 0;
-			let calcArmor = def.armor || 0;
-			let calcMr = def.mr || 0;
-			let calcCrit = 25;
-			let calcRange = def.range || 1;
-			for (const id of items) {
-				const it = byItem[id];
-				if (!it) continue;
-				calcHp += it.hp || 0;
-				calcAdPct += it.ad || 0;
-				calcApPct += it.ap || 0;
-				calcAsPct += it.as || 0;
-				calcArmor += it.armor || 0;
-				calcMr += it.mr || 0;
-				calcCrit += it.crit || 0;
-				if (id === 'fishbones') calcRange += 2;
-				if (id === 'rapid_firecannon') calcRange += 1;
-			}
-			const permAdMult = 1 + 0.01 * (hoveredUnit.permanentAdStacks || 0) + 0.015 * (hoveredUnit.ratKillStacks || 0);
-			const calcAd = Math.round((def.ad || 0) * adScale * permAdMult * (1 + calcAdPct / 100));
-			let calcAp = 100 + calcApPct + (hoveredUnit.permanentApStacks || 0);
-			if (hoveredUnit.champId === 'komodo_dragon') {
-				calcAp = 100 + (calcAp - 100) * 1.5 + 50;
-			}
-			calcAp = Math.round(calcAp);
-			const calcAs = Number(((def.as || 0.7) * (1 + calcAsPct / 100)).toFixed(2));
-
 			const isCombat = Boolean(hoveredUnit.isCombat);
-			const combatTarget = isCombat && hoveredUnit.currentTargetId
-				? [...(state?.combat?.homeUnits || []), ...(state?.combat?.awayUnits || [])].find((u) => u.id === hoveredUnit.currentTargetId)
-				: null;
-			const maxHp = Math.round(hoveredUnit.maxHp ?? calcHp);
-			const hp = Math.max(0, Math.round(hoveredUnit.hp ?? maxHp));
-			const shield = Math.max(0, Math.round(hoveredUnit.shield ?? 0));
-			const maxMana = Math.round(hoveredUnit.maxMana ?? def.maxMana ?? 0);
-			const mana = Math.max(0, Math.round(hoveredUnit.mana ?? def.startMana ?? 0));
-			const ad = hoveredUnit.ad ?? calcAd;
-			const ap = hoveredUnit.ap ?? calcAp;
-			const as = hoveredUnit.as ?? calcAs;
-			const armor = hoveredUnit.armor ?? calcArmor;
-			const mr = hoveredUnit.mr ?? calcMr;
-			const critChance = hoveredUnit.critChance ?? Math.min(100, calcCrit);
-			const range = hoveredUnit.range ?? calcRange;
+			const combatTarget =
+				isCombat && hoveredUnit.currentTargetId
+					? [...(state?.combat?.homeUnits || []), ...(state?.combat?.awayUnits || [])].find(
+							(u) => u.id === hoveredUnit.currentTargetId
+						)
+					: null;
+
+			const {
+				effectiveCost,
+				maxHp,
+				hp,
+				shield,
+				maxMana,
+				mana,
+				ad,
+				ap,
+				as,
+				armor,
+				mr,
+				critChance,
+				critDamage,
+				omnivamp,
+				damageAmp,
+				durability,
+				manaRegen,
+				range,
+				isBreezeForm,
+				zombieNautilusForm,
+				frogVariant,
+			} = acc;
 
 			const hpPct = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 100;
 			const shieldPct = maxHp > 0 && shield > 0 ? Math.min(100 - hpPct, (shield / maxHp) * 100) : 0;
@@ -426,6 +413,23 @@ export function RightPanel({
 				hoveredUnit.claimedBySeat !== undefined &&
 				hoveredUnit.claimedBySeat >= 0;
 
+			const formTag =
+				hoveredUnit.champId === 'blaze_breeze'
+					? isBreezeForm
+						? 'Dạng Breeze (Hàng đầu)'
+						: 'Dạng Blaze (Hàng sau)'
+					: hoveredUnit.champId === 'nautilus' && zombieNautilusForm
+						? 'Dạng Xác Sống'
+						: hoveredUnit.champId === 'frog'
+							? frogVariant === 'warm'
+								? 'Ếch Nhiệt Đới'
+								: frogVariant === 'cold'
+									? 'Ếch Băng Giá'
+									: 'Ếch Ôn Hòa'
+							: null;
+
+			const def = baseDef;
+
 			return (
 				<>
 					<div className="inspector-head" style={{ justifyContent: 'space-between' }}>
@@ -433,17 +437,17 @@ export function RightPanel({
 							{src ? (
 								<img
 									className="pixel-art inspector-portrait"
-									style={{ borderColor: costColors[def.cost] }}
+									style={{ borderColor: costColors[effectiveCost] || costColors[def.cost] }}
 									src={src}
 									alt=""
 								/>
 							) : null}
 							<div style={{ minWidth: 0 }}>
 								<div>
-									<strong style={{ color: costColors[def.cost] }}>
+									<strong style={{ color: costColors[effectiveCost] || costColors[def.cost] }}>
 										{def.displayName} {'★'.repeat(star)}
 									</strong>{' '}
-									({def.cost}g)
+									({effectiveCost}g)
 								</div>
 								<div className="muted">
 									{origs} · {cls}
@@ -452,6 +456,7 @@ export function RightPanel({
 									<span className="role-badge" style={{ borderColor: roleMeta.color, color: roleMeta.color }}>
 										{roleMeta.shortLabel} · {roleMeta.dmgLabel}
 									</span>
+									{formTag ? <span className="live-pill form-tag">{formTag}</span> : null}
 									<span className="muted">{roleMeta.passive}</span>
 								</div>
 							</div>
@@ -514,6 +519,11 @@ export function RightPanel({
 						<span>KP: <strong>{mr}</strong></span>
 						<span><TargetIcon size={12} /> Tầm: <strong>{range}</strong></span>
 						<span>CM: <strong>{critChance}%</strong></span>
+						<span>STCM: <strong>{critDamage}%</strong></span>
+						{omnivamp > 0 ? <span>Hút máu: <strong>{omnivamp}%</strong></span> : null}
+						{damageAmp > 0 ? <span>KĐST: <strong>+{damageAmp}%</strong></span> : null}
+						{durability > 0 ? <span>Chống chịu: <strong>{durability}%</strong></span> : null}
+						{manaRegen > 0 ? <span>NL/s: <strong>+{manaRegen}</strong></span> : null}
 						{hoveredUnit.manaLocked ? (
 							<span style={{ color: '#f59e0b' }}>
 								Khóa mana{hoveredUnit.storedManaRegen > 0 ? ` (trữ +${hoveredUnit.storedManaRegen})` : ''}
@@ -522,6 +532,17 @@ export function RightPanel({
 						{hoveredUnit.stunned ? <span style={{ color: 'var(--teal)' }}>Đang choáng</span> : null}
 						{combatTarget ? <span style={{ color: 'var(--hp-enemy-bright, #fb7185)' }}>Đang nhắm: {combatTarget.name}</span> : null}
 					</div>
+					{hoveredUnit.statusFlags && Object.values(hoveredUnit.statusFlags).some(Boolean) ? (
+						<div className="inspector-status-row">
+							{hoveredUnit.statusFlags.stun ? <span className="status-tag stun">Choáng</span> : null}
+							{hoveredUnit.statusFlags.burn ? <span className="status-tag burn">Thiêu Đốt</span> : null}
+							{hoveredUnit.statusFlags.wound ? <span className="status-tag wound">Vết Thương Sâu</span> : null}
+							{hoveredUnit.statusFlags.sunder ? <span className="status-tag sunder">Phá Giáp</span> : null}
+							{hoveredUnit.statusFlags.shred ? <span className="status-tag shred">Giảm KP</span> : null}
+							{hoveredUnit.statusFlags.chill ? <span className="status-tag chill">Làm Lạnh</span> : null}
+							{hoveredUnit.statusFlags.dazzle ? <span className="status-tag dazzle">Lóa Mắt</span> : null}
+						</div>
+					) : null}
 
 					{isCombat ? (
 						<div className="inspector-combat-row">
@@ -595,11 +616,18 @@ export function RightPanel({
 		}
 
 		if (hoveredShopDef) {
-			const d = hoveredShopDef;
+			const d = getEffectiveChampDef(hoveredShopDef, hoveredShopDef);
+			const shopStats = computeAccurateUnitStats(
+				{ champId: d.id, star: 1, effectiveCost: d.cost, itemIds: [] },
+				hoveredShopDef,
+				byItem,
+				byRole
+			);
 			const origs = d.origins.map((o) => byOrigin[o]?.displayName || o).join(', ');
 			const cls = byClass[d.traitClass]?.displayName || d.traitClass;
 			const roleMeta = getRoleMeta(byRole, d.role);
 			const src = manifest.mobs?.[d.id];
+			const desc1 = d.skillDescByStar?.['1'] || d.skillDesc || '';
 			return (
 				<>
 					<div className="inspector-head">
@@ -626,13 +654,20 @@ export function RightPanel({
 							</div>
 						</div>
 					</div>
-					<div>
-						HP: {d.hp} · AD: {d.ad} · AS: {d.as} · NL: {d.startMana}/{d.maxMana} · Tầm: {d.range}
+					<div className="inspector-stats-grid">
+						<span><HeartIcon size={12} /> HP: <strong>{shopStats?.maxHp ?? d.hp}</strong></span>
+						<span><SwordsIcon size={12} /> AD: <strong>{shopStats?.ad ?? d.ad}</strong></span>
+						<span><BoltIcon size={12} /> AS: <strong>{shopStats?.as ?? d.as}</strong></span>
+						<span><ShieldIcon size={12} /> Giáp: <strong>{shopStats?.armor ?? d.armor}</strong></span>
+						<span>KP: <strong>{shopStats?.mr ?? d.mr}</strong></span>
+						<span><CrystalIcon size={12} /> NL: <strong>{d.startMana}/{d.maxMana}</strong></span>
+						<span><TargetIcon size={12} /> Tầm: <strong>{d.range}</strong></span>
+						<span>CM: <strong>25% / 140%</strong></span>
 					</div>
-					<div>
+					<div style={{ marginTop: 4 }}>
 						Chiêu: <strong style={{ color: '#38bdf8' }}>{d.skillName}</strong>
 					</div>
-					{d.skillDesc ? <div className="inspector-skill-desc">{d.skillDesc}</div> : null}
+					{desc1 ? <div className="inspector-skill-desc">{desc1}</div> : null}
 				</>
 			);
 		}
@@ -696,10 +731,12 @@ export function RightPanel({
 		);
 	}
 
-	const topDamage = combat ? [...combat.homeUnits].sort((a, b) => b.damageDealt - a.damageDealt).slice(0, 6) : [];
-	const maxDmg = Math.max(1, topDamage[0]?.damageDealt || 1);
-	const self = state?.self;
-	const interest = self ? Math.min(self.maxInterest ?? 5, Math.floor(self.gold / 10)) : 0;
+	const meterUnits = combat
+		? [...(meterSide === 'away' ? combat.awayUnits || [] : combat.homeUnits || [])]
+				.sort((a, b) => (b[meterMetric] || 0) - (a[meterMetric] || 0))
+				.slice(0, 6)
+		: [];
+	const maxMeterVal = Math.max(1, meterUnits[0]?.[meterMetric] || 1);
 
 	return (
 		<aside className="panel panel-right">
@@ -775,13 +812,54 @@ export function RightPanel({
 				{renderInspectorBody()}
 			</div>
 
-			<div className="panel-header">SÁT THƯƠNG GIAO TRANH</div>
+			<div className="panel-header meter-header">
+				<span>THỐNG KÊ GIAO TRANH</span>
+				<div className="meter-side-toggle">
+					<button
+						type="button"
+						className={`meter-tab${meterSide === 'home' ? ' active' : ''}`}
+						onClick={() => setMeterSide('home')}
+					>
+						Ta
+					</button>
+					<button
+						type="button"
+						className={`meter-tab${meterSide === 'away' ? ' active' : ''}`}
+						onClick={() => setMeterSide('away')}
+					>
+						Địch
+					</button>
+				</div>
+			</div>
+			<div className="meter-metric-tabs">
+				{[
+					{ key: 'damageDealt', label: 'Sát thương', cls: 'dmg' },
+					{ key: 'damageTaken', label: 'Chống chịu', cls: 'tank' },
+					{ key: 'healingDone', label: 'Hồi máu', cls: 'heal' },
+				].map((m) => (
+					<button
+						key={m.key}
+						type="button"
+						className={`meter-metric-btn ${m.cls}${meterMetric === m.key ? ' active' : ''}`}
+						onClick={() => setMeterMetric(m.key)}
+					>
+						{m.label}
+					</button>
+				))}
+			</div>
 			<div id="damageMeter" className="damage-meter">
 				{!combat ? (
 					<div className="muted">Chưa vào giao tranh</div>
 				) : (
-					topDamage.map((u) => {
+					meterUnits.map((u) => {
 						const src = manifest.mobs?.[u.champId];
+						const val = Math.round(u[meterMetric] || 0);
+						const fillCls =
+							meterMetric === 'damageTaken'
+								? 'dmg-bar-fill is-tank'
+								: meterMetric === 'healingDone'
+									? 'dmg-bar-fill is-heal'
+									: 'dmg-bar-fill';
 						return (
 							<div key={u.id} className="dmg-row">
 								<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -789,10 +867,10 @@ export function RightPanel({
 										{src ? <img className="pixel-art dmg-icon" src={src} alt="" /> : null}
 										{u.name} {'★'.repeat(u.star || 1)}
 									</span>
-									<span>{u.damageDealt}</span>
+									<span>{val}</span>
 								</div>
 								<div className="dmg-bar-bg">
-									<div className="dmg-bar-fill" style={{ width: `${(u.damageDealt / maxDmg) * 100}%` }} />
+									<div className={fillCls} style={{ width: `${(val / maxMeterVal) * 100}%` }} />
 								</div>
 							</div>
 						);

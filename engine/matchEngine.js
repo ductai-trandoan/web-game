@@ -1269,7 +1269,7 @@ class MatchEngine {
 		}
 
 		this.broadcastAcc += dt;
-		const rate = this.phase === 'COMBAT' ? 0.08 : this.phase === 'CAROUSEL' ? 0.12 : 0.35;
+		const rate = this.phase === 'COMBAT' ? 0.05 : this.phase === 'CAROUSEL' ? 0.12 : 0.35;
 		if (this.broadcastAcc >= rate) {
 			this.broadcastAcc = 0;
 			this.broadcast();

@@ -14,6 +14,7 @@ import {
 	StarIcon,
 	SwordsIcon,
 } from './Icons.jsx';
+import { calcStreakGold } from '../utils/unitStats.js';
 
 export function ControlsStrip({
 	state,
@@ -55,7 +56,7 @@ export function ControlsStrip({
 	const winS = self?.winStreak || 0;
 	const lossS = self?.lossStreak || 0;
 	const streakN = Math.max(winS, lossS);
-	const streakGold = streakN >= 6 ? 3 : streakN >= 4 ? 2 : streakN >= 2 ? 1 : 0;
+	const streakGold = calcStreakGold(streakN);
 	const xpToNext = self?.xpToNext || 0;
 	const xpPct =
 		self && self.level >= 10
@@ -239,7 +240,7 @@ export function ControlsStrip({
 							className={`shop-card${pinned ? ' pinned' : ''}${
 								willStar3 ? ' upgrade-3' : willStar2 ? ' upgrade-2' : hasCopy ? ' owned' : ''
 							}${unaffordable ? ' unaffordable' : ''}`}
-							onMouseEnter={() => onInspectShopDef(def)}
+							onMouseEnter={() => onInspectShopDef({ ...def, effectiveCost: cost })}
 							onMouseLeave={() => onInspectShopDef(null, def.id)}
 							onPointerDown={(e) => onShopPointerDown(e, i, cid, mobSrc)}
 							onClick={() => {
@@ -253,7 +254,7 @@ export function ControlsStrip({
 								aria-label={`Xem chi tiết ${def.displayName}`}
 								onClick={(ev) => {
 									ev.stopPropagation();
-									onInspectShopDef(def);
+									onInspectShopDef({ ...def, effectiveCost: cost });
 								}}
 							>
 								?

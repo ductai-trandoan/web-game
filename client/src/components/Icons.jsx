@@ -241,3 +241,20 @@ export function SendIcon({ size = 13, className = '' }) {
 		</SvgBase>
 	);
 }
+
+export function VolumeIcon({ muted = false, size = 14, className = '' }) {
+	return (
+		<SvgBase size={size} className={className}>
+			<polygon points="3,9 8,9 13,4 13,20 8,15 3,15" fill="currentColor" fillOpacity="0.22" />
+			{muted ? (
+				<path d="M16 9l5 6M21 9l-5 6" />
+			) : (
+				<>
+					<path d="M16.5 8.5a5 5 0 0 1 0 7" />
+					<path d="M19.5 6a8.5 8.5 0 0 1 0 12" />
+				</>
+			)}
+		</SvgBase>
+	);
+}
+

@@ -1,0 +1,5 @@
+{
+  "name": "Teamfight Craftic",
+  "description": "Multiplayer tactical auto-battler with Minecraft mobs, traits, items, augments, and real-time WebSocket combat.",
+  "requestFramePermissions": []
+}

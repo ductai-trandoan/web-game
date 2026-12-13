@@ -107,16 +107,20 @@ export function BoardCanvas({
 				if (cur.state?.phase !== 'CAROUSEL') {
 					hoveredCarouselIdxRef.current = null;
 				}
-				renderer.renderFrame(now || performance.now(), {
-					state: cur.state,
-					byChamp: cur.byChamp,
-					byItem: cur.byItem,
-					manifest: cur.manifest,
-					selectedLoc: cur.selectedLoc,
-					unitDrag: unitDragRef.current,
-					itemDrag: itemDragRef.current,
-					hoveredCarouselIdx: hoveredCarouselIdxRef.current,
-				});
+				try {
+					renderer.renderFrame(now || performance.now(), {
+						state: cur.state,
+						byChamp: cur.byChamp,
+						byItem: cur.byItem,
+						manifest: cur.manifest,
+						selectedLoc: cur.selectedLoc,
+						unitDrag: unitDragRef.current,
+						itemDrag: itemDragRef.current,
+						hoveredCarouselIdx: hoveredCarouselIdxRef.current,
+					});
+				} catch (frameErr) {
+					console.error('[BoardCanvas] 3D renderFrame error:', frameErr);
+				}
 				handle = renderer.afterDraw(tick);
 			};
 			handle = requestAnimationFrame(tick);

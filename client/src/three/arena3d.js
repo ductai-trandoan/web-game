@@ -1068,7 +1068,7 @@ export function createArena3DRenderer() {
 		if (!pt.visible) return;
 		const cx = pt.x;
 		const cy = pt.y;
-		const def = byChamp[u.champId];
+		const def = byChamp?.[u.champId];
 		const cost = u.effectiveCost ?? def?.cost ?? 1;
 		const costCol = COST_COLORS[cost] || '#94a3b8';
 		const star = u.star || 1;
@@ -1099,7 +1099,7 @@ export function createArena3DRenderer() {
 			hudCtx.fillText(claimedName ? `✓ ${claimedName}` : `${label} (${cost}g)`, cx, by + 1);
 
 			const itemId = u.itemIds?.[0];
-			const itSrc = itemId ? manifest.items?.[itemId]?.src : null;
+			const itSrc = itemId ? manifest?.items?.[itemId]?.src : null;
 			const itImg = getImg(itSrc);
 			if (itImg && !claimedName) {
 				hudCtx.imageSmoothingEnabled = false;
@@ -1197,26 +1197,29 @@ export function createArena3DRenderer() {
 				hudCtx.strokeStyle = '#c99635';
 				hudCtx.lineWidth = 1;
 				hudCtx.fillRect(ix, iy, iconSz, iconSz);
-				const itImg = getImg(manifest.items?.[itId]?.src);
+				const itImg = getImg(manifest?.items?.[itId]?.src);
 				if (itImg) hudCtx.drawImage(itImg, ix + 1, iy + 1, iconSz - 2, iconSz - 2);
 				hudCtx.strokeRect(ix, iy, iconSz, iconSz);
 			}
 		}
 
-		// Combat status flags (stun / burn / chill)
+		// Combat status flags (stun / burn / chill / wound)
 		const flags = u.statusFlags;
 		if (flags && (flags.stun || flags.burn || flags.chill || flags.wound)) {
 			const tags = [];
 			if (flags.stun) tags.push({ t: 'CHOÁNG', c: '#fde047' });
 			if (flags.burn) tags.push({ t: 'THIÊU', c: '#fb923c' });
 			if (flags.chill) tags.push({ t: 'LẠNH', c: '#67e8f9' });
-			hudCtx.font = '800 9px "Rajdhani", system-ui, sans-serif';
-			hudCtx.textAlign = 'center';
-			hudCtx.fillStyle = tags[0].c;
-			hudCtx.strokeStyle = 'rgba(4,8,16,0.95)';
-			hudCtx.lineWidth = 2.4;
-			hudCtx.strokeText(tags[0].t, cx, by - (u.isAlphaWildlife ? 24 : 13));
-			hudCtx.fillText(tags[0].t, cx, by - (u.isAlphaWildlife ? 24 : 13));
+			if (flags.wound) tags.push({ t: 'VẾT THƯƠNG', c: '#fb7185' });
+			if (tags.length > 0) {
+				hudCtx.font = '800 9px "Rajdhani", system-ui, sans-serif';
+				hudCtx.textAlign = 'center';
+				hudCtx.fillStyle = tags[0].c;
+				hudCtx.strokeStyle = 'rgba(4,8,16,0.95)';
+				hudCtx.lineWidth = 2.4;
+				hudCtx.strokeText(tags[0].t, cx, by - (u.isAlphaWildlife ? 24 : 13));
+				hudCtx.fillText(tags[0].t, cx, by - (u.isAlphaWildlife ? 24 : 13));
+			}
 		}
 
 		hudCtx.restore();

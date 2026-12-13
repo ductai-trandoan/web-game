@@ -748,12 +748,21 @@ export function createArena3DRenderer() {
 		hudCtx = hudEl ? hudEl.getContext('2d') : null;
 
 		try {
-			// Probe software WebGL first on a minimal context or configure cleanly
-			renderer = new THREE.WebGLRenderer({
-				antialias: true,
-				alpha: false,
-				powerPreference: 'high-performance',
-			});
+			// Try high-quality hardware WebGL first, then gracefully retry with safe compatibility flags
+			try {
+				renderer = new THREE.WebGLRenderer({
+					antialias: true,
+					alpha: false,
+					powerPreference: 'high-performance',
+				});
+			} catch (_) {
+				renderer = new THREE.WebGLRenderer({
+					antialias: false,
+					alpha: false,
+					powerPreference: 'default',
+					failIfMajorPerformanceCaveat: false,
+				});
+			}
 			isSoftwareGl = detectSoftwareWebGL(renderer);
 			if (isSoftwareGl) {
 				// Re-create without AA on software WebGL for crisp speed
@@ -762,6 +771,7 @@ export function createArena3DRenderer() {
 					antialias: false,
 					alpha: false,
 					powerPreference: 'default',
+					failIfMajorPerformanceCaveat: false,
 				});
 			}
 			renderer.outputColorSpace = THREE.SRGBColorSpace;
